@@ -25,7 +25,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
     { id: 'reports', label: 'Reports' },
   ];
 
-  const schoolName = site?.school_name || 'Apex Academy Senior Secondary School';
+  const schoolName = site?.school_name || 'ROY QUBIK SCHOOL';
   const badgeUrl = site?.school_banner_url || '/src/assets/images/school_crest_emblem_1796797341632.jpg';
 
   return (

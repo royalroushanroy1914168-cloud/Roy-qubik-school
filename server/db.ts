@@ -531,7 +531,7 @@ function seedReferenceData(): void {
 
     `).run(
 
-      'Apex Academy Senior Secondary School',
+      'ROY QUBIK SCHOOL',
 
       'Nurturing Excellence, Character & Future Leaders',
 
@@ -557,11 +557,11 @@ function seedReferenceData(): void {
 
       '/src/assets/images/school_crest_emblem_1796797341632.jpg',
 
-      'About Apex Academy',
+      'About ROY QUBIK SCHOOL',
 
       'A Legacy of Academic Distinction & Holistic Development',
 
-      'Established with a vision to foster curiosity and ethical leadership, Apex Academy pairs small-group mentorship with interactive smart classrooms and hands-on STEM discovery.',
+      'Established with a vision to foster curiosity and ethical leadership, ROY QUBIK SCHOOL pairs small-group mentorship with interactive smart classrooms and hands-on STEM discovery.',
 
       'Our unified digital portal keeps parents, faculty, examiners, and leadership seamlessly connected across attendance, fee ledgers, timetables, and evaluations.',
 
@@ -573,7 +573,7 @@ function seedReferenceData(): void {
 
       'Portal Support Hours: Monday to Saturday, 08:30 AM – 03:30 PM • Helpline: +91 98110 45290',
 
-      'Apex Academy Senior Secondary School',
+      'ROY QUBIK SCHOOL',
 
       'Committed to foundational literacy, scientific inquiry, and value-based education from Nursery through Senior Secondary.',
 
@@ -583,7 +583,7 @@ function seedReferenceData(): void {
 
       'info@apexacademy.edu',
 
-      '© 2026 Apex Academy Senior Secondary School. All rights reserved.'
+      '© 2026 ROY QUBIK SCHOOL. All rights reserved.'
 
     );
 
@@ -812,7 +812,7 @@ function seedReferenceData(): void {
 
     const defaultTimetable = {
 
-      schoolName: 'Apex Academy Senior Secondary School',
+      schoolName: 'ROY QUBIK SCHOOL',
 
       session: '2026–2027',
 

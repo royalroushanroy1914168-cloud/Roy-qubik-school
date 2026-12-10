@@ -562,7 +562,7 @@ export const AdmissionsPage: React.FC<AdmissionsPageProps> = ({ mode, site, show
             <div className="print-container rounded-xl border border-slate-300 bg-white p-6 sm:p-8">
               <div className="flex flex-wrap items-start justify-between gap-4 border-b-2 border-[#1B365D] pb-4">
                 <div>
-                  <h2 className="text-xl font-bold text-[#1B365D]">{site?.school_name || 'Apex Academy'}</h2>
+                  <h2 className="text-xl font-bold text-[#1B365D]">{site?.school_name || 'ROY QUBIK SCHOOL'}</h2>
                   <p className="text-xs text-slate-600">{site?.address} · {site?.phone}</p>
                   <p className="mt-2 text-sm font-bold uppercase tracking-wider text-[#E87722]">
                     Official Admission Reference Slip

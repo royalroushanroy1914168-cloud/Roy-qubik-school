@@ -127,7 +127,7 @@ export const HomeView: React.FC<PublicPagesProps> = ({ site, stats, notices, onN
           </div>
           <div className="lg:col-span-6">
             <p className="text-xs font-semibold uppercase tracking-wider text-[#E87722]">
-              {site?.about_heading || 'About Apex Academy'}
+              {site?.about_heading || 'About ROY QUBIK SCHOOL'}
             </p>
             <h2 className="mt-2 text-2xl font-bold tracking-tight text-[#1B365D] sm:text-3xl">
               {site?.about_subheading || 'A Legacy of Academic Distinction & Holistic Development'}
@@ -256,7 +256,7 @@ export const AboutView: React.FC<{ site: SiteSettings | null }> = ({ site }) => 
   <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6">
     <div className="rounded-xl border border-slate-200 bg-white p-6 sm:p-10">
       <p className="text-xs font-semibold uppercase tracking-wider text-[#E87722]">Institutional Profile</p>
-      <h1 className="mt-2 text-3xl font-bold text-[#1B365D]">{site?.school_name || 'Apex Academy'}</h1>
+      <h1 className="mt-2 text-3xl font-bold text-[#1B365D]">{site?.school_name || 'ROY QUBIK SCHOOL'}</h1>
       <p className="mt-1 text-sm text-slate-500">
         {site?.affiliation_badge} · {site?.session_year}
       </p>
