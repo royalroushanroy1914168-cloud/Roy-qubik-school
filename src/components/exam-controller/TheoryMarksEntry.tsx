@@ -1,0 +1,44 @@
+import React, { useEffect, useState } from 'react';
+import { apiRequest } from '../../lib/api';
+
+type Props = { examId:number; showToast:(type:'success'|'error',text:string)=>void };
+type Subject = { class_id:number; class_name:string; section_name:string; subject_id:number; subject_name:string; theory_max:number; theory_pass:number };
+type Student = { student_id:number; admission_no:string; roll_no:string; full_name:string; father_name:string; mother_name:string; photo_path:string; marks:number|null; absent:boolean };
+type Sheet = { students:Student[]; status:string; remarks?:string; version:number; theory_max:number; theory_pass:number };
+const input='rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm';
+const btn='rounded-lg border border-[#b88a35] px-4 py-2 text-sm font-semibold disabled:opacity-50';
+const key=(s:Subject)=>`${s.class_id}:${s.subject_id}`;
+export function TheoryMarksEntry({examId,showToast}:Props){
+ const base=`/api/exam-controller/offline-examinations/${examId}`;
+ const [subjects,setSubjects]=useState<Subject[]>([]),[classId,setClassId]=useState(''),[selection,setSelection]=useState(''),[search,setSearch]=useState('');
+ const [sheet,setSheet]=useState<Sheet|null>(null),[original,setOriginal]=useState<Sheet|null>(null),[loading,setLoading]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(''),[refresh,setRefresh]=useState(0),[reason,setReason]=useState('');
+ const selected=subjects.find(s=>key(s)===selection);
+ const endpoint=selected?`${base}/marks/theory?class_id=${selected.class_id}&subject_id=${selected.subject_id}`:'';
+ const dirty=JSON.stringify(sheet)!==JSON.stringify(original);
+ useEffect(()=>{let active=true;setSubjects([]);setSelection('');setClassId('');setError('');apiRequest<{subjects:Subject[]}>(`${base}/subjects`).then(r=>{if(active)setSubjects(r.subjects.filter(s=>s.theory_max>0))}).catch(e=>{if(active)setError((e as Error).message)});return()=>{active=false}},[base]);
+ useEffect(()=>{let active=true;setSheet(null);setOriginal(null);setReason('');if(!endpoint){setLoading(false);return}setLoading(true);setError('');apiRequest<Sheet>(endpoint).then(r=>{if(active){setSheet(r);setOriginal(r)}}).catch(e=>{if(active)setError((e as Error).message)}).finally(()=>{if(active)setLoading(false)});return()=>{active=false}},[endpoint,refresh]);
+ useEffect(()=>{const warn=(e:BeforeUnloadEvent)=>{if(dirty){e.preventDefault();e.returnValue=''}};window.addEventListener('beforeunload',warn);return()=>window.removeEventListener('beforeunload',warn)},[dirty]);
+ const canLeave=()=>!dirty||window.confirm('Discard unsaved theory marks?');
+ const editable=!!sheet&&['draft','returned','not submitted','not_submitted'].includes(sheet.status.toLowerCase());
+ const rows=sheet?.students||[];
+ const visible=rows.filter(s=>`${s.full_name} ${s.admission_no} ${s.roll_no}`.toLowerCase().includes(search.trim().toLowerCase()));
+ const valid=(s:Student)=>s.absent?s.marks===null:s.marks===null||(Number.isFinite(s.marks)&&s.marks>=0&&s.marks<=(sheet?.theory_max||0));
+ const complete=(s:Student)=>valid(s)&&(s.absent||s.marks!==null);
+ const update=(id:number,patch:Partial<Student>)=>{if(!editable||busy)return;setSheet(p=>p?{...p,students:p.students.map(s=>s.student_id===id?{...s,...patch}:s)}:p)};
+ async function save(action:'draft'|'submit'){
+  if(!sheet||!selected||!editable||busy)return;
+  if(!rows.length||rows.some(s=>!valid(s))||(action==='submit'&&rows.some(s=>!complete(s)))){showToast('error','Check all marks. Submission requires marks or absent status for every student.');return}
+  if(!reason.trim()){showToast('error','Enter a reason for this marks entry or correction.');return}
+  if(action==='submit'&&!window.confirm('Submit theory marks for approval? Editing will be locked until returned.'))return;
+  setBusy(true);try{const r=await apiRequest<Sheet&{message:string}>(endpoint,{method:'POST',body:JSON.stringify({action,version:sheet.version,reason:reason.trim(),marks:rows.map(s=>({student_id:s.student_id,marks:s.marks,absent:s.absent}))})});const {message,...saved}=r;setSheet(saved);setOriginal(saved);setReason('');showToast('success',message)}catch(e){showToast('error',(e as Error).message)}finally{setBusy(false)}
+ }
+ const classes=Array.from(new Map(subjects.map(s=>[s.class_id,`${s.class_name} ${s.section_name||''}`])).entries());
+ return <section className="space-y-4 p-4"><header className="rounded-xl bg-[#38251b] p-5 text-white"><h2 className="text-xl font-bold">Theory Marks Entry</h2><p className="text-sm text-amber-200">Examination #{examId} · Theory only</p></header>
+ <div className="no-print flex flex-wrap gap-2"><select aria-label="Class" className={input} disabled={busy} value={classId} onChange={e=>{if(canLeave()){setClassId(e.target.value);setSelection('')}}}><option value="">Select class</option>{classes.map(([id,name])=><option key={id} value={id}>{name}</option>)}</select><select aria-label="Subject" className={input} disabled={busy||!classId} value={selection} onChange={e=>{if(canLeave())setSelection(e.target.value)}}><option value="">Select subject</option>{subjects.filter(s=>String(s.class_id)===classId).map(s=><option key={key(s)} value={key(s)}>{s.subject_name}</option>)}</select><input aria-label="Search students" className={input} placeholder="Name, admission or roll no." value={search} onChange={e=>setSearch(e.target.value)}/><button className={btn} disabled={busy||loading||!selected} onClick={()=>{if(canLeave())setRefresh(v=>v+1)}}>Refresh</button></div>
+ {error&&<p role="alert" className="text-red-700">{error}</p>}{loading&&<p role="status">Loading theory marks…</p>}{!selected&&<p>Select a class and subject to begin.</p>}
+ {sheet&&<><div className="grid gap-3 sm:grid-cols-4">{[['Maximum marks',sheet.theory_max],['Passing marks',sheet.theory_pass],['Completed',`${rows.filter(complete).length}/${rows.length}`],['Status',sheet.status]].map(([label,value])=><div key={label} className="rounded-lg bg-slate-900 p-3 text-white"><p className="text-xs text-amber-300">{label}</p><strong>{value}</strong></div>)}</div>{sheet.remarks&&<p className="rounded border border-amber-300 p-3">Review remarks: {sheet.remarks}</p>}
+ <div className="overflow-x-auto rounded-xl border bg-white"><table className="w-full text-left text-sm"><thead className="bg-[#38251b] text-white"><tr>{['Photo','Admission no.','Roll no.','Student','Theory marks','Absent','Result'].map(h=><th key={h} className="p-3">{h}</th>)}</tr></thead><tbody>{visible.map(s=><tr key={s.student_id} className="border-b"><td className="p-2">{s.photo_path?<img src={s.photo_path} alt="Student" className="h-12 w-10 object-cover"/>:'—'}</td><td className="p-2">{s.admission_no}</td><td className="p-2">{s.roll_no}</td><td className="p-2">{s.full_name}<div className="text-xs text-slate-500">{s.father_name} / {s.mother_name}</div></td><td className="p-2"><input aria-label={`Theory marks for ${s.full_name}`} type="number" min={0} max={sheet.theory_max} step="any" className={input+' w-24'} disabled={!editable||busy||s.absent} value={s.marks??''} onChange={e=>update(s.student_id,{marks:e.target.value===''?null:e.target.valueAsNumber})}/></td><td className="p-2"><input aria-label={`Absent: ${s.full_name}`} type="checkbox" disabled={!editable||busy} checked={s.absent} onChange={e=>update(s.student_id,{absent:e.target.checked,marks:null})}/></td><td className="p-2">{!valid(s)?'Invalid':s.absent?'Absent':s.marks===null?'Pending':s.marks>=sheet.theory_pass?'Pass':'Fail'}</td></tr>)}</tbody></table>{!visible.length&&<p className="p-4">No matching students.</p>}</div>
+ <div className="no-print space-y-3">{editable&&<label className="block text-sm font-semibold">Entry / correction reason<textarea maxLength={500} disabled={busy} className={input+' mt-1 block w-full'} value={reason} onChange={e=>setReason(e.target.value)}/></label>}<div className="flex flex-wrap gap-2"><button className={btn} disabled={!editable||busy||!rows.length} onClick={()=>save('draft')}>Save Draft</button><button className={btn+' bg-[#38251b] text-white'} disabled={!editable||busy||!rows.length} onClick={()=>save('submit')}>Submit for Approval</button><button className={btn} disabled={busy||!dirty} onClick={()=>{if(canLeave())setSheet(original)}}>Reset Changes</button><button className={btn} disabled={busy||dirty} onClick={()=>window.print()}>Print Saved Theory Marks</button></div></div><p className="text-xs text-slate-600">Theory component results are provisional. Practical marks and final results are managed separately. Official cross lists are generated in the Subject Cross List module.</p></>}
+ </section>
+}
+export default TheoryMarksEntry;

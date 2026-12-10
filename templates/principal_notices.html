@@ -1,0 +1,936 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Principal Notice Management</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f1f5f9;
+            font-family: Arial, sans-serif;
+            color: #1e293b;
+        }
+
+        .header {
+            background: #082d63;
+            color: white;
+            padding: 25px 4%;
+        }
+
+        .header h1 {
+            margin: 0 0 10px;
+        }
+
+        .container {
+            width: 96%;
+            margin: 25px auto;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            border-left: 5px solid #082d63;
+            box-shadow: 0 3px 10px #00000010;
+        }
+
+        .stat-card h2 {
+            font-size: 32px;
+            margin: 10px 0;
+            color: #082d63;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 10px #00000010;
+        }
+
+        h2 {
+            color: #082d63;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin: 15px 0 8px;
+        }
+
+        input:not([type="checkbox"]),
+        textarea,
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 5px;
+            font-size: 15px;
+        }
+
+        textarea {
+            resize: vertical;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .upload-box {
+            border: 2px dashed #94a3b8;
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        #imagePreview {
+            max-width: 100%;
+            max-height: 250px;
+            margin-top: 15px;
+            border-radius: 8px;
+        }
+
+        .checkbox-label {
+            font-weight: normal;
+        }
+
+        .btn {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 5px;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+            text-decoration: none;
+            display: inline-block;
+            margin: 3px;
+        }
+
+        .btn-primary { background: #082d63; }
+        .btn-view { background: #0891b2; }
+        .btn-edit { background: #2563eb; }
+        .btn-delete { background: #dc2626; }
+        .btn-publish { background: #15803d; }
+        .btn-unpublish { background: #d97706; }
+        .btn-cancel { background: #64748b; }
+
+        .btn:hover {
+            opacity: 0.85;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background: #082d63;
+            color: white;
+        }
+
+        tr:hover {
+            background: #f8fafc;
+        }
+
+        .status {
+            padding: 6px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+            display: inline-block;
+        }
+
+        .published {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .draft {
+            background: #e2e8f0;
+            color: #475569;
+        }
+
+        .important {
+            color: #dc2626;
+            font-weight: bold;
+        }
+
+        .filters {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        dialog {
+            width: 90%;
+            max-width: 700px;
+            border: none;
+            border-radius: 10px;
+            padding: 25px;
+        }
+
+        dialog::backdrop {
+            background: rgba(0,0,0,0.6);
+        }
+
+        #modalImage {
+            max-width: 100%;
+            max-height: 450px;
+        }
+
+        #modalDescription {
+            white-space: pre-wrap;
+        }
+
+        .message {
+            background: #dcfce7;
+            color: #166534;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+        }
+
+        @media(max-width: 700px) {
+            .stats,
+            .form-row,
+            .filters {
+                grid-template-columns: 1fr;
+            }
+
+            .card {
+                padding: 15px;
+            }
+
+            .header h1 {
+                font-size: 23px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="header">
+    <h1>📢 Principal Notice Management</h1>
+    <p>Manage public school notices and announcements</p>
+</header>
+
+<main class="container">
+
+    <!-- Notice Statistics -->
+
+    <div class="stats">
+
+        <div class="stat-card">
+            Total Notices
+            <h2 id="totalCount">0</h2>
+        </div>
+
+        <div class="stat-card">
+            Published Notices
+            <h2 id="publishedCount">0</h2>
+        </div>
+
+        <div class="stat-card">
+            Unpublished Notices
+            <h2 id="draftCount">0</h2>
+        </div>
+
+    </div>
+
+    <div id="message" class="message" hidden></div>
+
+    <!-- Add / Edit Notice -->
+
+    <section class="card">
+
+        <h2 id="formHeading">Add New Notice</h2>
+
+        <form id="noticeForm">
+
+            <input type="hidden" id="noticeId">
+
+            <label>Notice Title *</label>
+
+            <input type="text"
+                   id="noticeTitle"
+                   placeholder="Enter notice title"
+                   maxlength="200"
+                   required>
+
+            <label>Notice Description</label>
+
+            <textarea id="noticeDescription"
+                      rows="5"
+                      placeholder="Enter notice details"></textarea>
+
+            <label>Notice Date *</label>
+
+            <input type="date"
+                   id="noticeDate"
+                   required>
+
+            <div class="form-row">
+
+                <!-- PDF Upload -->
+
+                <div>
+
+                    <label>Upload PDF Notice</label>
+
+                    <div class="upload-box">
+
+                        <input type="file"
+                               id="noticePDF"
+                               accept=".pdf,application/pdf">
+
+                        <p>Maximum file size: 10 MB</p>
+
+                        <p id="existingPDF"></p>
+
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="removePDF">
+                            Remove Existing PDF
+                        </label>
+
+                    </div>
+
+                </div>
+
+                <!-- Image Upload -->
+
+                <div>
+
+                    <label>Upload Notice Image</label>
+
+                    <div class="upload-box">
+
+                        <input type="file"
+                               id="noticeImage"
+                               accept=".jpg,.jpeg,.png,.webp">
+
+                        <p>JPG, JPEG, PNG, WEBP</p>
+
+                        <img id="imagePreview"
+                             alt="Notice preview"
+                             hidden>
+
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="removeImage">
+                            Remove Existing Image
+                        </label>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <label class="checkbox-label">
+
+                <input type="checkbox" id="important">
+
+                Mark as Important
+
+            </label>
+
+            <label class="checkbox-label">
+
+                <input type="checkbox" id="published" checked>
+
+                Publish on Public School Website
+
+            </label>
+
+            <br>
+
+            <button type="submit"
+                    class="btn btn-primary"
+                    id="saveButton">
+
+                Publish / Save Notice
+
+            </button>
+
+            <button type="button"
+                    class="btn btn-cancel"
+                    onclick="resetForm()">
+
+                Cancel
+
+            </button>
+
+        </form>
+
+    </section>
+
+    <!-- Manage Notices -->
+
+    <section class="card">
+
+        <h2>Manage Public Notices</h2>
+
+        <div class="filters">
+
+            <input type="search"
+                   id="searchNotice"
+                   placeholder="Search notices...">
+
+            <select id="statusFilter">
+
+                <option value="all">All Notices</option>
+                <option value="published">Published Notices</option>
+                <option value="draft">Unpublished Notices</option>
+                <option value="important">Important Notices</option>
+
+            </select>
+
+        </div>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>SL No.</th>
+                        <th>Notice Title</th>
+                        <th>Date</th>
+                        <th>Attachments</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody id="noticeTable"></tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+</main>
+
+<!-- View Notice Modal -->
+
+<dialog id="noticeModal">
+
+    <h2 id="modalTitle"></h2>
+
+    <p id="modalDate"></p>
+
+    <p id="modalDescription"></p>
+
+    <img id="modalImage" alt="Notice image" hidden>
+
+    <div id="modalAttachments"></div>
+
+    <br>
+
+    <button class="btn btn-cancel"
+            onclick="document.getElementById('noticeModal').close()">
+
+        Close
+
+    </button>
+
+</dialog>
+
+<script>
+
+    const $ = id => document.getElementById(id);
+
+    // Sample notices
+
+    let notices = [
+        {
+            id: "1",
+            title: "Annual Examination Schedule",
+            description: "Annual examination schedule has been released.",
+            date: "2026-12-07",
+            important: true,
+            published: true,
+            pdf: null,
+            image: null
+        },
+        {
+            id: "2",
+            title: "Admission Open 2027-28",
+            description: "Admission is open from Nursery to Class 12.",
+            date: "2026-12-06",
+            important: true,
+            published: true,
+            pdf: null,
+            image: null
+        },
+        {
+            id: "3",
+            title: "Winter Vacation Announcement",
+            description: "Winter vacation dates will be announced soon.",
+            date: "2026-12-05",
+            important: false,
+            published: false,
+            pdf: null,
+            image: null
+        }
+    ];
+
+    function showMessage(text) {
+        $("message").textContent = text;
+        $("message").hidden = false;
+    }
+
+    function updateStatistics() {
+
+        $("totalCount").textContent = notices.length;
+
+        $("publishedCount").textContent =
+            notices.filter(n => n.published).length;
+
+        $("draftCount").textContent =
+            notices.filter(n => !n.published).length;
+    }
+
+    function addCell(row, text) {
+        const cell = row.insertCell();
+        cell.textContent = text;
+        return cell;
+    }
+
+    function createButton(text, className, handler) {
+
+        const button = document.createElement("button");
+
+        button.textContent = text;
+        button.className = "btn " + className;
+        button.onclick = handler;
+
+        return button;
+    }
+
+    // Display all notices
+
+    function renderNotices() {
+
+        const table = $("noticeTable");
+        table.replaceChildren();
+
+        const search = $("searchNotice").value.toLowerCase();
+        const filter = $("statusFilter").value;
+
+        const filtered = notices.filter(notice => {
+
+            const matchesSearch =
+                notice.title.toLowerCase().includes(search);
+
+            const matchesStatus =
+                filter === "all" ||
+                (filter === "published" && notice.published) ||
+                (filter === "draft" && !notice.published) ||
+                (filter === "important" && notice.important);
+
+            return matchesSearch && matchesStatus;
+
+        });
+
+        filtered.forEach((notice, index) => {
+
+            const row = table.insertRow();
+
+            addCell(row, index + 1);
+            addCell(row, notice.title);
+            addCell(row, notice.date);
+
+            addCell(
+                row,
+                [
+                    notice.pdf ? "PDF" : "",
+                    notice.image ? "Image" : ""
+                ].filter(Boolean).join(" + ") || "None"
+            );
+
+            const priority = addCell(
+                row,
+                notice.important ? "Important" : "Normal"
+            );
+
+            if (notice.important) {
+                priority.className = "important";
+            }
+
+            const statusCell = row.insertCell();
+            const status = document.createElement("span");
+
+            status.className = "status " +
+                (notice.published ? "published" : "draft");
+
+            status.textContent =
+                notice.published ? "Published" : "Unpublished";
+
+            statusCell.appendChild(status);
+
+            const actions = row.insertCell();
+
+            actions.appendChild(
+                createButton("View", "btn-view",
+                    () => viewNotice(notice.id))
+            );
+
+            actions.appendChild(
+                createButton("Edit", "btn-edit",
+                    () => editNotice(notice.id))
+            );
+
+            actions.appendChild(
+                createButton(
+                    notice.published ? "Unpublish" : "Publish",
+                    notice.published ? "btn-unpublish" : "btn-publish",
+                    () => toggleNotice(notice.id)
+                )
+            );
+
+            actions.appendChild(
+                createButton("Delete", "btn-delete",
+                    () => deleteNotice(notice.id))
+            );
+
+        });
+
+        if (!filtered.length) {
+
+            const row = table.insertRow();
+            const cell = row.insertCell();
+
+            cell.colSpan = 7;
+            cell.textContent = "No notices found.";
+            cell.style.textAlign = "center";
+
+        }
+
+        updateStatistics();
+    }
+
+    // Save new notice or update existing notice
+
+    $("noticeForm").addEventListener("submit", function(event) {
+
+        event.preventDefault();
+
+        const id = $("noticeId").value;
+        const old = notices.find(n => n.id === id);
+
+        const pdfFile = $("noticePDF").files[0];
+        const imageFile = $("noticeImage").files[0];
+
+        const limit = 10 * 1024 * 1024;
+
+        if ((pdfFile && pdfFile.size > limit) ||
+            (imageFile && imageFile.size > limit)) {
+
+            alert("Each attachment must be below 10 MB.");
+            return;
+        }
+
+        if (pdfFile && !/\.pdf$/i.test(pdfFile.name)) {
+            alert("Please select a PDF file.");
+            return;
+        }
+
+        if (imageFile &&
+            !["image/jpeg", "image/png", "image/webp"]
+            .includes(imageFile.type)) {
+
+            alert("Please select a valid image.");
+            return;
+        }
+
+        const title = $("noticeTitle").value.trim();
+        const description = $("noticeDescription").value.trim();
+
+        if (!title) {
+            alert("Please enter a notice title.");
+            return;
+        }
+
+        const notice = {
+
+            id: id || crypto.randomUUID(),
+
+            title: title,
+
+            description: description,
+
+            date: $("noticeDate").value,
+
+            important: $("important").checked,
+
+            published: $("published").checked,
+
+            pdf: $("removePDF").checked
+                ? null : old?.pdf || null,
+
+            image: $("removeImage").checked
+                ? null : old?.image || null
+
+        };
+
+        if (pdfFile) notice.pdf = pdfFile;
+        if (imageFile) notice.image = imageFile;
+
+        if (!description && !notice.pdf && !notice.image) {
+            alert("Add a description, PDF or image.");
+            return;
+        }
+
+        if (old) {
+
+            notices = notices.map(n =>
+                n.id === id ? notice : n
+            );
+
+            showMessage("Notice updated successfully.");
+
+        } else {
+
+            notices.unshift(notice);
+
+            showMessage("Notice saved successfully.");
+
+        }
+
+        resetForm();
+        renderNotices();
+
+    });
+
+    // Edit notice
+
+    function editNotice(id) {
+
+        const notice = notices.find(n => n.id === id);
+
+        if (!notice) return;
+
+        resetForm();
+
+        $("noticeId").value = notice.id;
+        $("noticeTitle").value = notice.title;
+        $("noticeDescription").value = notice.description;
+        $("noticeDate").value = notice.date;
+        $("important").checked = notice.important;
+        $("published").checked = notice.published;
+
+        $("existingPDF").textContent =
+            notice.pdf ? notice.pdf.name : "";
+
+        if (notice.image) {
+            showImagePreview(notice.image);
+        }
+
+        $("formHeading").textContent = "Edit Notice";
+        $("saveButton").textContent = "Update Notice";
+
+        window.scrollTo({top: 0, behavior: "smooth"});
+
+    }
+
+    // Publish or unpublish notice
+
+    function toggleNotice(id) {
+
+        const notice = notices.find(n => n.id === id);
+
+        if (!notice) return;
+
+        notice.published = !notice.published;
+
+        showMessage(
+            notice.published
+            ? "Notice published successfully."
+            : "Notice removed from the public notice board."
+        );
+
+        renderNotices();
+
+    }
+
+    // Delete public or unpublished notice
+
+    function deleteNotice(id) {
+
+        const notice = notices.find(n => n.id === id);
+
+        if (!notice) return;
+
+        const confirmed = confirm(
+            'Delete "' + notice.title + '" permanently?\n\n' +
+            "This will also remove it from the public notice board."
+        );
+
+        if (!confirmed) return;
+
+        notices = notices.filter(n => n.id !== id);
+
+        if ($("noticeId").value === id) {
+            resetForm();
+        }
+
+        showMessage("Notice deleted successfully.");
+
+        renderNotices();
+
+    }
+
+    // View notice
+
+    let modalURLs = [];
+
+    function viewNotice(id) {
+
+        const notice = notices.find(n => n.id === id);
+
+        if (!notice) return;
+
+        $("modalTitle").textContent = notice.title;
+        $("modalDate").textContent = notice.date;
+        $("modalDescription").textContent = notice.description;
+
+        $("modalAttachments").replaceChildren();
+        $("modalImage").hidden = true;
+
+        if (notice.image) {
+
+            const imageURL = URL.createObjectURL(notice.image);
+
+            modalURLs.push(imageURL);
+
+            $("modalImage").src = imageURL;
+            $("modalImage").hidden = false;
+
+        }
+
+        if (notice.pdf) {
+
+            const pdfURL = URL.createObjectURL(notice.pdf);
+
+            modalURLs.push(pdfURL);
+
+            const link = document.createElement("a");
+
+            link.href = pdfURL;
+            link.download = notice.pdf.name;
+            link.textContent = "Download PDF";
+            link.className = "btn btn-primary";
+
+            $("modalAttachments").appendChild(link);
+
+        }
+
+        $("noticeModal").showModal();
+
+    }
+
+    $("noticeModal").addEventListener("close", function() {
+
+        modalURLs.forEach(url => URL.revokeObjectURL(url));
+        modalURLs = [];
+
+    });
+
+    // Image preview
+
+    let previewURL = null;
+
+    function showImagePreview(file) {
+
+        if (previewURL) {
+            URL.revokeObjectURL(previewURL);
+        }
+
+        previewURL = URL.createObjectURL(file);
+
+        $("imagePreview").src = previewURL;
+        $("imagePreview").hidden = false;
+
+    }
+
+    $("noticeImage").addEventListener("change", function() {
+
+        if (this.files[0]) {
+            showImagePreview(this.files[0]);
+        }
+
+    });
+
+    // Reset form
+
+    function resetForm() {
+
+        $("noticeForm").reset();
+
+        $("noticeId").value = "";
+
+        const today = new Date();
+
+        $("noticeDate").value =
+            today.getFullYear() + "-" +
+            String(today.getMonth() + 1).padStart(2, "0") + "-" +
+            String(today.getDate()).padStart(2, "0");
+
+        $("published").checked = true;
+
+        $("imagePreview").hidden = true;
+        $("imagePreview").removeAttribute("src");
+
+        $("existingPDF").textContent = "";
+
+        if (previewURL) {
+            URL.revokeObjectURL(previewURL);
+            previewURL = null;
+        }
+
+        $("formHeading").textContent = "Add New Notice";
+        $("saveButton").textContent = "Publish / Save Notice";
+
+    }
+
+    $("searchNotice").addEventListener("input", renderNotices);
+
+    $("statusFilter").addEventListener("change", renderNotices);
+
+    resetForm();
+    renderNotices();
+
+</script>
+
+</body>
+</html>

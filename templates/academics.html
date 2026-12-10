@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Classes & Subjects - {{ site.school_name }}{% endblock %}
+{% block content %}
+<div class="portal-card p-4">
+    <h4 class="fw-bold text-navy mb-3">Classes & Subjects ({{ site.session_year }})</h4>
+    <div class="row g-3">
+        <div class="col-md-6">
+            <h6 class="fw-bold">Configured Classes (Progression Order)</h6>
+            <ul class="list-group small">
+                {% for c in classes %}
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>{{ c.sort_order }}. {{ c.class_name }}</span>
+                        <span class="badge bg-light text-dark border">Sec {{ c.section_name }}</span>
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+        <div class="col-md-6">
+            <h6 class="fw-bold">Subjects</h6>
+            <ul class="list-group small">
+                {% for s in subjects %}
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>{{ s.subject_name }} ({{ s.subject_code }})</span>
+                        <span class="text-muted">{{ s.class_name }}</span>
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,3526 @@
+
+
+{% block content %}
+
+<style>
+
+#feeApp {
+    background: #f1f5f9;
+    min-height: 100vh;
+    padding: 25px;
+    font-family: Arial, sans-serif;
+}
+
+#feeApp * {
+    box-sizing: border-box;
+}
+
+.fm-header {
+    background: linear-gradient(135deg, #102a43, #2563eb);
+    color: white;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+}
+
+.fm-header a {
+    color: white;
+}
+
+.fm-layout {
+    display: grid;
+    grid-template-columns: 270px minmax(0, 1fr);
+    gap: 20px;
+}
+
+.fm-sidebar {
+    background: #102a43;
+    padding: 15px;
+    border-radius: 10px;
+    align-self: start;
+}
+
+.fm-sidebar h4 {
+    color: white;
+    font-size: 15px;
+    margin: 20px 0 10px;
+}
+
+.fm-menu {
+    width: 100%;
+    padding: 13px;
+    background: #243b53;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    text-align: left;
+    margin-bottom: 7px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.fm-menu:hover,
+.fm-menu.active {
+    background: #2563eb;
+}
+
+.fm-content {
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    min-height: 650px;
+    min-width: 0;
+}
+
+.fm-content h3 {
+    color: #102a43;
+    border-bottom: 2px solid #e2e8f0;
+    padding-bottom: 15px;
+}
+
+.fm-content h4 {
+    color: #2563eb;
+    margin: 25px 0 15px;
+}
+
+.fm-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.fm-field label {
+    display: block;
+    font-weight: bold;
+    color: #334155;
+    font-size: 14px;
+    margin-bottom: 7px;
+}
+
+.fm-field input,
+.fm-field select,
+.fm-field textarea {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background: white;
+}
+
+.fm-full {
+    grid-column: 1 / -1;
+}
+
+.fm-btn {
+    background: #2563eb;
+    color: white;
+    border: none;
+    padding: 11px 17px;
+    border-radius: 6px;
+    cursor: pointer;
+    margin: 5px 2px;
+}
+
+.fm-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.fm-green {
+    background: #15803d;
+}
+
+.fm-orange {
+    background: #c2410c;
+}
+
+.fm-red {
+    background: #dc2626;
+}
+
+.fm-gray {
+    background: #64748b;
+}
+
+.fm-actions {
+    margin-top: 25px;
+}
+
+.fm-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.fm-stat {
+    background: #eff6ff;
+    padding: 20px;
+    border-left: 5px solid #2563eb;
+    border-radius: 8px;
+}
+
+.fm-stat h2 {
+    color: #2563eb;
+    margin: 10px 0;
+    font-size: 25px;
+}
+
+.fm-table-wrap {
+    overflow-x: auto;
+    margin-top: 20px;
+}
+
+.fm-table {
+    width: 100%;
+    border-collapse: collapse;
+    white-space: nowrap;
+}
+
+.fm-table th {
+    background: #102a43;
+    color: white;
+    padding: 12px;
+    text-align: left;
+}
+
+.fm-table td {
+    padding: 12px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.fm-table tr:hover {
+    background: #f8fafc;
+}
+
+.fm-total {
+    background: #102a43;
+    color: white;
+    padding: 20px;
+    border-radius: 8px;
+    margin-top: 20px;
+    font-size: 18px;
+    line-height: 1.8;
+}
+
+.fm-note {
+    background: #eff6ff;
+    padding: 15px;
+    border-radius: 6px;
+    margin: 15px 0;
+}
+
+.fm-success {
+    background: #dcfce7;
+    color: #166534;
+    padding: 15px;
+    margin-top: 15px;
+    border-radius: 6px;
+}
+
+.fm-error {
+    background: #fee2e2;
+    color: #991b1b;
+    padding: 15px;
+    margin-top: 15px;
+    border-radius: 6px;
+}
+
+.fm-paid {
+    color: #15803d;
+    font-weight: bold;
+}
+
+.fm-pending {
+    color: #c2410c;
+    font-weight: bold;
+}
+
+.fm-overdue {
+    color: #dc2626;
+    font-weight: bold;
+}
+
+@media(max-width: 850px) {
+
+    .fm-layout,
+    .fm-grid,
+    .fm-stats {
+        grid-template-columns: 1fr;
+    }
+
+    #feeApp {
+        padding: 10px;
+    }
+
+    .fm-content {
+        padding: 15px;
+    }
+}
+
+@media print {
+
+    body * {
+        visibility: hidden;
+    }
+
+    #fmPanel,
+    #fmPanel * {
+        visibility: visible;
+    }
+
+    #fmPanel {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        padding: 0;
+    }
+
+    #fmPanel button,
+    #fmPanel .fm-no-print {
+        display: none !important;
+    }
+
+    .fm-table-wrap {
+        overflow: visible;
+    }
+
+    .fm-table {
+        white-space: normal;
+        font-size: 10px;
+    }
+}
+
+</style>
+
+
+<div id="feeApp">
+
+    <!-- HEADER -->
+
+    <div class="fm-header">
+
+        <h2>School Fee Management System</h2>
+
+        <p>
+            Fee Structure | Student Fee Records |
+            Concession | Reports
+        </p>
+
+        <a href="/admin">
+            ← Back to Admin Dashboard
+        </a>
+
+    </div>
+
+
+    <div class="fm-layout">
+
+        <!-- LEFT SIDEBAR -->
+
+        <aside class="fm-sidebar">
+
+            <h4>Overview</h4>
+
+            <button type="button"
+                    class="fm-menu active"
+                    data-page="dashboard">
+                Fee Dashboard
+            </button>
+
+
+            <h4>Fee Structure Management</h4>
+
+            <button type="button"
+                    class="fm-menu"
+                    data-page="add_structure">
+                + Add New Fee Structure
+            </button>
+
+            <button type="button"
+                    class="fm-menu"
+                    data-page="structures">
+                View All Fee Structures
+            </button>
+
+            <button type="button"
+                    class="fm-menu"
+                    data-page="structures">
+                Edit Fee Structure
+            </button>
+
+            <button type="button"
+                    class="fm-menu"
+                    data-page="session">
+                Manage Academic Session
+            </button>
+
+
+            <h4>Student Fee Records</h4>
+
+            <button type="button"
+                    class="fm-menu"
+                    data-page="students">
+                View All Student Fees
+            </button>
+
+            <button type="button"
+                    class="fm-menu"
+                    data-page="paid">
+                Paid Fee Records
+            </button>
+
+            <button type="button"
+                    class="fm-menu"
+                    data-page="pending">
+                Pending Fee Records
+            </button>
+
+            <button type="button"
+                    class="fm-menu"
+                    data-page="overdue">
+                Overdue Fee Records
+            </button>
+
+            <button type="button"
+                    class="fm-menu"
+                    data-page="history">
+                Student Payment History
+            </button>
+
+
+            <h4>Concession & Fine</h4>
+
+            <button type="button"
+                    class="fm-menu"
+                    data-page="concession">
+                Manage Fee Concession
+            </button>
+
+            <button type="button"
+                    class="fm-menu"
+                    data-page="fine">
+                Manage Late Fee Fine
+            </button>
+
+
+            <h4>Reports & Analytics</h4>
+
+            <button type="button"
+                    class="fm-menu"
+                    data-page="monthly_report">
+                Monthly Collection Report
+            </button>
+
+            <button type="button"
+                    class="fm-menu"
+                    data-page="class_report">
+                Class-wise Fee Report
+            </button>
+
+            <button type="button"
+                    class="fm-menu"
+                    data-page="annual_report">
+                Annual Fee Report
+            </button>
+
+            <button type="button"
+                    class="fm-menu"
+                    data-page="export">
+                Download Fee Report
+            </button>
+
+        </aside>
+
+
+        <!-- RIGHT SIDE CONTENT -->
+
+        <main class="fm-content" id="fmPanel">
+
+            <h3>Fee Management Dashboard</h3>
+
+            <p>Loading dashboard...</p>
+
+        </main>
+
+    </div>
+
+</div>
+
+
+<!-- DATABASE DATA -->
+
+<script type="application/json" id="fmData">
+
+{{ {
+    "structures": fee_structures | default([], true),
+    "students": students | default([], true),
+    "payments": fee_payments | default([], true),
+    "balances": fee_balances | default([], true),
+    "sessions": academic_sessions | default([], true),
+    "school": school_info | default({}, true)
+} | tojson }}
+
+</script>
+
+
+<script>
+
+(function () {
+
+    "use strict";
+
+    function initializeFeeManagement() {
+
+        const app = document.getElementById("feeApp");
+
+        const panel = document.getElementById("fmPanel");
+
+        if (!app || !panel) return;
+
+
+        /* LOAD DATABASE */
+
+        let db = {};
+
+        try {
+
+            db = JSON.parse(
+                document.getElementById("fmData").textContent
+            );
+
+        } catch (error) {
+
+            console.error("Database loading error:", error);
+
+        }
+
+
+        /* ALL SCHOOL CLASSES */
+
+        const classes = [
+
+            "Nursery",
+            "LKG",
+            "UKG",
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12"
+
+        ];
+
+
+        const months = [
+
+            "January",
+            "February",
+            "March",
+            "April",
+            "May",
+            "June",
+            "July",
+            "August",
+            "September",
+            "October",
+            "November",
+            "December"
+
+        ];
+
+
+        /* FEE CATEGORIES */
+
+        const feeTypes = [
+
+            ["Admission Fee", "admission_fee", "one_time"],
+
+            ["Registration Fee", "registration_fee", "one_time"],
+
+            ["Tuition Fee", "tuition_fee", "monthly"],
+
+            ["Development Fee", "development_fee", "annual"],
+
+            ["Examination Fee", "examination_fee", "annual"],
+
+            ["Computer Fee", "computer_fee", "monthly"],
+
+            ["Library Fee", "library_fee", "annual"],
+
+            ["Laboratory Fee", "laboratory_fee", "annual"],
+
+            ["Sports Fee", "sports_fee", "annual"],
+
+            ["Activity Fee", "activity_fee", "annual"],
+
+            ["Transport Fee", "transport_fee", "monthly"],
+
+            ["Hostel Fee", "hostel_fee", "monthly"],
+
+            ["Identity Card Fee", "id_card_fee", "annual"],
+
+            ["Annual Charges", "annual_fee", "annual"],
+
+            ["Other Fee", "other_fee", "annual"]
+
+        ];
+
+
+        /* HELPER FUNCTIONS */
+
+        function records(key) {
+
+            return Array.isArray(db[key])
+                ? db[key]
+                : [];
+
+        }
+
+
+        function esc(value) {
+
+            return String(value ?? "")
+                .replaceAll("&", "&amp;")
+                .replaceAll("<", "&lt;")
+                .replaceAll(">", "&gt;")
+                .replaceAll('"', "&quot;")
+                .replaceAll("'", "&#39;");
+
+        }
+
+
+        function num(value) {
+
+            const n = Number(value);
+
+            return Number.isFinite(n) ? n : 0;
+
+        }
+
+
+        function money(value) {
+
+            return "₹" + num(value).toLocaleString(
+
+                "en-IN",
+
+                {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                }
+
+            );
+
+        }
+
+
+        function sum(list, key) {
+
+            return list.reduce(
+
+                (total, item) => total + num(item[key]),
+
+                0
+
+            );
+
+        }
+
+
+        function today() {
+
+            const d = new Date();
+
+            return [
+
+                d.getFullYear(),
+
+                String(d.getMonth() + 1).padStart(2, "0"),
+
+                String(d.getDate()).padStart(2, "0")
+
+            ].join("-");
+
+        }
+
+
+        /* CREATE INPUT FIELD */
+
+        function field(label, name, type = "text",
+                       required = false, attributes = "") {
+
+            return `
+
+                <div class="fm-field">
+
+                    <label for="fm_${name}">
+                        ${label}${required ? " *" : ""}
+                    </label>
+
+                    <input id="fm_${name}"
+                           name="${name}"
+                           type="${type}"
+                           ${required ? "required" : ""}
+                           ${attributes}>
+
+                </div>
+
+            `;
+
+        }
+
+
+        /* CREATE SELECT FIELD */
+
+        function select(label, name, options,
+                        required = false, emptyLabel = "") {
+
+            return `
+
+                <div class="fm-field">
+
+                    <label for="fm_${name}">
+                        ${label}${required ? " *" : ""}
+                    </label>
+
+                    <select id="fm_${name}"
+                            name="${name}"
+                            ${required ? "required" : ""}>
+
+                        <option value="">
+                            ${esc(emptyLabel || "Select " + label)}
+                        </option>
+
+                        ${options.map(option => {
+
+                            const value = Array.isArray(option)
+                                ? option[0]
+                                : option;
+
+                            const text = Array.isArray(option)
+                                ? option[1]
+                                : option;
+
+                            return `
+
+                                <option value="${esc(value)}">
+                                    ${esc(text)}
+                                </option>
+
+                            `;
+
+                        }).join("")}
+
+                    </select>
+
+                </div>
+
+            `;
+
+        }
+
+
+        function textarea(label, name) {
+
+            return `
+
+                <div class="fm-field fm-full">
+
+                    <label for="fm_${name}">
+                        ${label}
+                    </label>
+
+                    <textarea id="fm_${name}"
+                              name="${name}"
+                              rows="3"></textarea>
+
+                </div>
+
+            `;
+
+        }
+
+
+        function sessionSelect(required = true) {
+
+            return select(
+
+                "Academic Session",
+
+                "academic_session",
+
+                records("sessions").map(s => [
+
+                    s.session_name,
+
+                    s.session_name
+
+                ]),
+
+                required,
+
+                required ? "Select Session" : "All Sessions"
+
+            );
+
+        }
+
+
+        function studentSelect(required = true) {
+
+            return select(
+
+                "Student",
+
+                "student_id",
+
+                records("students").map(s => [
+
+                    s.id,
+
+                    `${s.admission_no} - ${s.full_name} - Class ${s.class_name}`
+
+                ]),
+
+                required,
+
+                required ? "Select Student" : "All Students"
+
+            );
+
+        }
+
+
+        function actions(label = "Save Details") {
+
+            return `
+
+                <div class="fm-actions">
+
+                    <button type="submit"
+                            class="fm-btn fm-green">
+
+                        ${label}
+
+                    </button>
+
+                    <button type="reset"
+                            class="fm-btn fm-gray">
+
+                        Reset
+
+                    </button>
+
+                    <button type="button"
+                            class="fm-btn fm-red"
+                            data-go="dashboard">
+
+                        Cancel
+
+                    </button>
+
+                </div>
+
+                <div id="fmMessage" role="status"></div>
+
+            `;
+
+        }
+
+
+        function message(text, success = false) {
+
+            const box = panel.querySelector("#fmMessage");
+
+            if (!box) return;
+
+            box.className = success
+                ? "fm-success"
+                : "fm-error";
+
+            box.textContent = text;
+
+        }
+
+
+        /* FEE TOTAL CALCULATION */
+
+        function calculateTotals(record) {
+
+            let monthly = 0;
+
+            let annual = 0;
+
+            let oneTime = 0;
+
+            feeTypes.forEach(([label, key, frequency]) => {
+
+                const value = num(record[key]);
+
+                if (frequency === "monthly") {
+
+                    monthly += value;
+
+                }
+
+                if (frequency === "annual") {
+
+                    annual += value;
+
+                }
+
+                if (frequency === "one_time") {
+
+                    oneTime += value;
+
+                }
+
+            });
+
+            const billingMonths = num(
+                record.billing_months ?? 12
+            );
+
+            return {
+
+                monthly,
+
+                annual,
+
+                oneTime,
+
+                yearly: monthly * billingMonths + annual,
+
+                firstYear: monthly * billingMonths
+                           + annual + oneTime
+
+            };
+
+        }
+
+
+        /* DASHBOARD */
+
+        function dashboard() {
+
+            const payments = records("payments");
+
+            const balances = records("balances");
+
+            const stats = [
+
+                ["Total Students",
+                 records("students").length],
+
+                ["Total Fee Structures",
+                 records("structures").length],
+
+                ["Total Fee Collected",
+                 money(sum(payments, "amount"))],
+
+                ["Total Outstanding Fees",
+                 money(sum(balances, "balance"))],
+
+                ["Paid Fee Records",
+                 balances.filter(b => b.status === "paid").length],
+
+                ["Overdue Fee Records",
+                 balances.filter(b => b.status === "overdue").length]
+
+            ];
+
+            panel.innerHTML = `
+
+                <h3>Fee Management Dashboard</h3>
+
+                <div class="fm-stats">
+
+                    ${stats.map(([label, value]) => `
+
+                        <div class="fm-stat">
+
+                            ${esc(label)}
+
+                            <h2>${esc(value)}</h2>
+
+                        </div>
+
+                    `).join("")}
+
+                </div>
+
+
+                <h4>Quick Actions</h4>
+
+                <button type="button"
+                        class="fm-btn fm-green"
+                        data-go="add_structure">
+
+                    + Add Fee Structure
+
+                </button>
+
+                <button type="button"
+                        class="fm-btn"
+                        data-go="structures">
+
+                    Edit Fee Structure
+
+                </button>
+
+                <button type="button"
+                        class="fm-btn fm-orange"
+                        data-go="pending">
+
+                    View Pending Fees
+
+                </button>
+
+                <button type="button"
+                        class="fm-btn"
+                        data-go="class_report">
+
+                    Class-wise Fee Report
+
+                </button>
+
+
+                <h4>Recent Student Payments</h4>
+
+                ${paymentTable(
+
+                    [...payments].sort((a, b) =>
+
+                        String(b.payment_date || "")
+                            .localeCompare(String(a.payment_date || ""))
+
+                    ).slice(0, 5)
+
+                )}
+
+            `;
+
+        }
+
+
+        /* ADD AND EDIT FEE STRUCTURE */
+
+        function feeStructureForm(record = null) {
+
+            const editing = record !== null;
+
+            panel.innerHTML = `
+
+                <h3>
+
+                    ${editing ? "Edit" : "Add New"}
+                    Fee Structure
+
+                </h3>
+
+                <form id="fmForm">
+
+                    <input type="hidden"
+                           name="action"
+                           value="${editing
+                               ? "edit_structure"
+                               : "add_structure"}">
+
+                    <input type="hidden"
+                           name="record_id"
+                           value="${esc(record?.id ?? "")}">
+
+
+                    <h4>1. Class & Academic Session</h4>
+
+                    <div class="fm-grid">
+
+                        ${sessionSelect()}
+
+                        ${select(
+
+                            "Class",
+
+                            "class_name",
+
+                            editing
+                                ? classes
+                                : [["all", "All Classes"], ...classes],
+
+                            true
+
+                        )}
+
+                        ${select(
+
+                            "Section",
+
+                            "section",
+
+                            ["All Sections", "A", "B", "C", "D"],
+
+                            true
+
+                        )}
+
+                        ${field(
+
+                            "Effective Date",
+
+                            "effective_date",
+
+                            "date",
+
+                            true
+
+                        )}
+
+                        ${field(
+
+                            "Billing Months Per Year",
+
+                            "billing_months",
+
+                            "number",
+
+                            true,
+
+                            'min="1" max="12" value="12"'
+
+                        )}
+
+                        ${select(
+
+                            "Status",
+
+                            "status",
+
+                            [
+                                ["active", "Active"],
+                                ["inactive", "Inactive"]
+                            ],
+
+                            true
+
+                        )}
+
+                    </div>
+
+
+                    <h4>2. Fee Details</h4>
+
+                    <div class="fm-grid">
+
+                        ${feeTypes.map(([label, name, frequency]) =>
+
+                            field(
+
+                                label + " (" +
+                                frequency.replace("_", " ") + ") ₹",
+
+                                name,
+
+                                "number",
+
+                                true,
+
+                                'min="0" step="0.01" value="0"'
+
+                            )
+
+                        ).join("")}
+
+                    </div>
+
+
+                    <h4>3. Payment Rules</h4>
+
+                    <div class="fm-grid">
+
+                        ${field(
+
+                            "Monthly Fee Due Day",
+
+                            "due_day",
+
+                            "number",
+
+                            true,
+
+                            'min="1" max="28" value="10"'
+
+                        )}
+
+                        ${field(
+
+                            "Late Fee Fine (₹)",
+
+                            "late_fee",
+
+                            "number",
+
+                            true,
+
+                            'min="0" step="0.01" value="0"'
+
+                        )}
+
+                        ${select(
+
+                            "Payment Frequency",
+
+                            "payment_frequency",
+
+                            [
+
+                                "Monthly",
+
+                                "Quarterly",
+
+                                "Half Yearly",
+
+                                "Yearly"
+
+                            ],
+
+                            true
+
+                        )}
+
+                        ${textarea("Additional Remarks", "remarks")}
+
+                    </div>
+
+
+                    <div class="fm-total" id="fmFeeTotal">
+
+                        Total Fee: ₹0.00
+
+                    </div>
+
+
+                    <div class="fm-note">
+
+                        Transport and hostel charges should only
+                        apply to students using these services.
+
+                        The first-year estimate includes all
+                        entered fee categories.
+
+                    </div>
+
+
+                    ${actions(
+
+                        editing
+                            ? "Save Updated Fee Structure"
+                            : "Save Fee Structure"
+
+                    )}
+
+                </form>
+
+            `;
+
+
+            const form = panel.querySelector("#fmForm");
+
+
+            /* DEFAULT VALUES */
+
+            form.elements.section.value = "All Sections";
+
+            form.elements.status.value = "active";
+
+            form.elements.effective_date.value = today();
+
+            form.elements.payment_frequency.value = "Monthly";
+
+
+            /* LOAD EXISTING FEE STRUCTURE */
+
+            if (editing) {
+
+                Array.from(form.elements).forEach(input => {
+
+                    if (
+
+                        input.name &&
+
+                        input.type !== "hidden" &&
+
+                        Object.prototype.hasOwnProperty.call(
+
+                            record, input.name
+
+                        )
+
+                    ) {
+
+                        input.value = record[input.name] ?? "";
+
+                    }
+
+                });
+
+            }
+
+
+            /* SAVE INITIAL FORM VALUES FOR RESET */
+
+            Array.from(form.elements).forEach(input => {
+
+                if (input.tagName === "SELECT") {
+
+                    Array.from(input.options).forEach(option => {
+
+                        option.defaultSelected = option.selected;
+
+                    });
+
+                } else if (
+
+                    input.tagName === "INPUT" ||
+
+                    input.tagName === "TEXTAREA"
+
+                ) {
+
+                    input.defaultValue = input.value;
+
+                }
+
+            });
+
+
+            function calculate() {
+
+                const data = Object.fromEntries(
+
+                    new FormData(form)
+
+                );
+
+                const total = calculateTotals(data);
+
+                panel.querySelector("#fmFeeTotal").innerHTML = `
+
+                    Monthly Fee:
+                    ${money(total.monthly)}
+
+                    <br>
+
+                    Annual Charges:
+                    ${money(total.annual)}
+
+                    <br>
+
+                    One-time Charges:
+                    ${money(total.oneTime)}
+
+                    <br>
+
+                    Recurring Yearly Fee:
+                    ${money(total.yearly)}
+
+                    <br>
+
+                    <strong>
+
+                        Estimated First-year Total:
+                        ${money(total.firstYear)}
+
+                    </strong>
+
+                `;
+
+            }
+
+
+            form.addEventListener("input", calculate);
+
+            form.addEventListener("change", calculate);
+
+            form.addEventListener("reset", () => {
+
+                requestAnimationFrame(calculate);
+
+            });
+
+            form.addEventListener("submit", saveForm);
+
+            calculate();
+
+        }
+
+
+        /* VIEW AND EDIT FEE STRUCTURES */
+
+        function viewStructures() {
+
+            panel.innerHTML = `
+
+                <h3>View & Edit Fee Structures</h3>
+
+                <div class="fm-grid fm-no-print">
+
+                    ${select(
+
+                        "Class",
+
+                        "filter_class",
+
+                        classes,
+
+                        false,
+
+                        "All Classes"
+
+                    )}
+
+                    ${select(
+
+                        "Academic Session",
+
+                        "filter_session",
+
+                        records("sessions").map(s => s.session_name),
+
+                        false,
+
+                        "All Sessions"
+
+                    )}
+
+                    ${select(
+
+                        "Status",
+
+                        "filter_status",
+
+                        [
+
+                            ["active", "Active"],
+
+                            ["inactive", "Inactive"]
+
+                        ],
+
+                        false,
+
+                        "All Status"
+
+                    )}
+
+                </div>
+
+
+                <div class="fm-table-wrap">
+
+                    <table class="fm-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>Sl.</th>
+                                <th>Class</th>
+                                <th>Section</th>
+                                <th>Session</th>
+                                <th>Admission Fee</th>
+                                <th>Monthly Fee</th>
+                                <th>Annual Charges</th>
+                                <th>First-year Total</th>
+                                <th>Status</th>
+                                <th>Action</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody id="fmStructureRows"></tbody>
+
+                    </table>
+
+                </div>
+
+
+                <div class="fm-actions">
+
+                    <button type="button"
+                            class="fm-btn fm-green"
+                            data-go="add_structure">
+
+                        + Add New Fee Structure
+
+                    </button>
+
+                    <button type="button"
+                            class="fm-btn"
+                            data-print="yes">
+
+                        Print Fee Structure
+
+                    </button>
+
+                </div>
+
+            `;
+
+
+            function render() {
+
+                const selectedClass = panel.querySelector(
+
+                    '[name="filter_class"]'
+
+                ).value;
+
+                const session = panel.querySelector(
+
+                    '[name="filter_session"]'
+
+                ).value;
+
+                const status = panel.querySelector(
+
+                    '[name="filter_status"]'
+
+                ).value;
+
+
+                const list = records("structures").filter(r =>
+
+                    (!selectedClass ||
+                        String(r.class_name) === selectedClass) &&
+
+                    (!session ||
+                        r.academic_session === session) &&
+
+                    (!status ||
+                        r.status === status)
+
+                );
+
+
+                panel.querySelector("#fmStructureRows").innerHTML =
+
+                    list.length ? list.map((r, index) => {
+
+                        const total = calculateTotals(r);
+
+                        return `
+
+                            <tr>
+
+                                <td>${index + 1}</td>
+
+                                <td>${esc(r.class_name)}</td>
+
+                                <td>${esc(r.section)}</td>
+
+                                <td>${esc(r.academic_session)}</td>
+
+                                <td>${money(r.admission_fee)}</td>
+
+                                <td>${money(total.monthly)}</td>
+
+                                <td>${money(total.annual)}</td>
+
+                                <td>${money(total.firstYear)}</td>
+
+                                <td>${esc(r.status)}</td>
+
+                                <td>
+
+                                    <button type="button"
+                                            class="fm-btn fm-orange"
+                                            data-edit="${esc(r.id)}">
+
+                                        Edit
+
+                                    </button>
+
+                                    ${r.status === "active" ? `
+
+                                        <button type="button"
+                                                class="fm-btn fm-red"
+                                                data-deactivate="${esc(r.id)}">
+
+                                            Deactivate
+
+                                        </button>
+
+                                    ` : ""}
+
+                                </td>
+
+                            </tr>
+
+                        `;
+
+                    }).join("") : `
+
+                        <tr>
+
+                            <td colspan="10"
+                                style="text-align:center;padding:25px;">
+
+                                No fee structures found.
+
+                            </td>
+
+                        </tr>
+
+                    `;
+
+            }
+
+
+            panel.querySelectorAll("select").forEach(input => {
+
+                input.addEventListener("change", render);
+
+            });
+
+            render();
+
+        }
+
+
+        /* MANAGE ACADEMIC SESSION */
+
+        function sessionForm(record = null) {
+
+            const editing = record !== null;
+
+            panel.innerHTML = `
+
+                <h3>Manage Academic Session</h3>
+
+                <form id="fmForm">
+
+                    <input type="hidden"
+                           name="action"
+                           value="${editing
+                               ? "edit_session"
+                               : "add_session"}">
+
+                    <input type="hidden"
+                           name="record_id"
+                           value="${esc(record?.id ?? "")}">
+
+
+                    <div class="fm-grid">
+
+                        ${field(
+
+                            "Academic Session Name",
+
+                            "session_name",
+
+                            "text",
+
+                            true,
+
+                            'placeholder="2026-2027"'
+
+                        )}
+
+                        ${field(
+
+                            "Start Date",
+
+                            "start_date",
+
+                            "date",
+
+                            true
+
+                        )}
+
+                        ${field(
+
+                            "End Date",
+
+                            "end_date",
+
+                            "date",
+
+                            true
+
+                        )}
+
+                        ${select(
+
+                            "Session Status",
+
+                            "status",
+
+                            [
+
+                                ["active", "Active"],
+
+                                ["inactive", "Inactive"]
+
+                            ],
+
+                            true
+
+                        )}
+
+                    </div>
+
+
+                    ${actions(
+
+                        editing
+                            ? "Update Academic Session"
+                            : "Save Academic Session"
+
+                    )}
+
+                </form>
+
+
+                <h4>Existing Academic Sessions</h4>
+
+                <div class="fm-table-wrap">
+
+                    <table class="fm-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>Session</th>
+                                <th>Start Date</th>
+                                <th>End Date</th>
+                                <th>Status</th>
+                                <th>Action</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            ${records("sessions").length
+
+                                ? records("sessions").map(s => `
+
+                                    <tr>
+
+                                        <td>${esc(s.session_name)}</td>
+
+                                        <td>${esc(s.start_date)}</td>
+
+                                        <td>${esc(s.end_date)}</td>
+
+                                        <td>${esc(s.status)}</td>
+
+                                        <td>
+
+                                            <button type="button"
+                                                    class="fm-btn fm-orange"
+                                                    data-edit-session="${esc(s.id)}">
+
+                                                Edit
+
+                                            </button>
+
+                                        </td>
+
+                                    </tr>
+
+                                `).join("")
+
+                                : `
+
+                                    <tr>
+
+                                        <td colspan="5">
+
+                                            No academic sessions found.
+
+                                        </td>
+
+                                    </tr>
+
+                                `}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            `;
+
+
+            const form = panel.querySelector("#fmForm");
+
+            form.elements.status.value = "active";
+
+
+            if (editing) {
+
+                ["session_name", "start_date", "end_date", "status"]
+
+                    .forEach(key => {
+
+                        form.elements[key].value = record[key] ?? "";
+
+                    });
+
+            }
+
+
+            form.addEventListener("submit", saveForm);
+
+        }
+
+
+        /* STUDENT FEE RECORDS */
+
+        function studentFees(status = "") {
+
+            const titles = {
+
+                paid: "Paid Fee Records",
+
+                pending: "Pending Fee Records",
+
+                overdue: "Overdue Fee Records"
+
+            };
+
+
+            panel.innerHTML = `
+
+                <h3>
+
+                    ${titles[status] || "All Student Fee Records"}
+
+                </h3>
+
+
+                <div class="fm-grid fm-no-print">
+
+                    ${select(
+
+                        "Class",
+
+                        "filter_class",
+
+                        classes,
+
+                        false,
+
+                        "All Classes"
+
+                    )}
+
+                    ${select(
+
+                        "Academic Session",
+
+                        "filter_session",
+
+                        records("sessions").map(s => s.session_name),
+
+                        false,
+
+                        "All Sessions"
+
+                    )}
+
+                    ${field(
+
+                        "Search Student",
+
+                        "search_student",
+
+                        "text",
+
+                        false,
+
+                        'placeholder="Student name or admission number"'
+
+                    )}
+
+                </div>
+
+
+                <div class="fm-table-wrap">
+
+                    <table class="fm-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>Sl.</th>
+                                <th>Admission No.</th>
+                                <th>Student Name</th>
+                                <th>Class</th>
+                                <th>Section</th>
+                                <th>Session</th>
+                                <th>Invoice No.</th>
+                                <th>Total Fee</th>
+                                <th>Paid Amount</th>
+                                <th>Balance</th>
+                                <th>Due Date</th>
+                                <th>Status</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody id="fmBalanceRows"></tbody>
+
+                    </table>
+
+                </div>
+
+
+                <div class="fm-total" id="fmBalanceTotal"></div>
+
+
+                <div class="fm-actions">
+
+                    <button type="button"
+                            class="fm-btn"
+                            data-print="yes">
+
+                        Print Fee Records
+
+                    </button>
+
+                </div>
+
+            `;
+
+
+            function render() {
+
+                const className = panel.querySelector(
+
+                    '[name="filter_class"]'
+
+                ).value;
+
+                const session = panel.querySelector(
+
+                    '[name="filter_session"]'
+
+                ).value;
+
+                const search = panel.querySelector(
+
+                    '[name="search_student"]'
+
+                ).value.toLowerCase().trim();
+
+
+                const list = records("balances").filter(b => {
+
+                    const text = [
+
+                        b.student_name,
+
+                        b.admission_no
+
+                    ].join(" ").toLowerCase();
+
+                    return (
+
+                        (!status || b.status === status) &&
+
+                        (!className ||
+                            String(b.class_name) === className) &&
+
+                        (!session ||
+                            b.academic_session === session) &&
+
+                        text.includes(search)
+
+                    );
+
+                });
+
+
+                panel.querySelector("#fmBalanceRows").innerHTML =
+
+                    list.length ? list.map((b, index) => `
+
+                        <tr>
+
+                            <td>${index + 1}</td>
+
+                            <td>${esc(b.admission_no)}</td>
+
+                            <td>${esc(b.student_name)}</td>
+
+                            <td>${esc(b.class_name)}</td>
+
+                            <td>${esc(b.section)}</td>
+
+                            <td>${esc(b.academic_session)}</td>
+
+                            <td>${esc(b.invoice_no)}</td>
+
+                            <td>${money(b.total_fee)}</td>
+
+                            <td>${money(b.paid_amount)}</td>
+
+                            <td>${money(b.balance)}</td>
+
+                            <td>${esc(b.due_date)}</td>
+
+                            <td class="fm-${esc(b.status)}">
+
+                                ${esc(b.status)}
+
+                            </td>
+
+                        </tr>
+
+                    `).join("") : `
+
+                        <tr>
+
+                            <td colspan="12"
+                                style="text-align:center;padding:25px;">
+
+                                No student fee records found.
+
+                            </td>
+
+                        </tr>
+
+                    `;
+
+
+                panel.querySelector("#fmBalanceTotal").innerHTML = `
+
+                    Total Records: ${list.length}
+
+                    <br>
+
+                    Total Fee: ${money(sum(list, "total_fee"))}
+
+                    <br>
+
+                    Total Paid: ${money(sum(list, "paid_amount"))}
+
+                    <br>
+
+                    Outstanding Balance:
+                    ${money(sum(list, "balance"))}
+
+                `;
+
+            }
+
+
+            panel.querySelectorAll("select").forEach(input => {
+
+                input.addEventListener("change", render);
+
+            });
+
+
+            panel.querySelector('[name="search_student"]')
+
+                .addEventListener("input", render);
+
+
+            render();
+
+        }
+
+
+        /* PAYMENT HISTORY TABLE */
+
+        function paymentTable(list) {
+
+            return `
+
+                <div class="fm-table-wrap">
+
+                    <table class="fm-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>Sl.</th>
+                                <th>Admission No.</th>
+                                <th>Student Name</th>
+                                <th>Class</th>
+                                <th>Session</th>
+                                <th>Payment Date</th>
+                                <th>Amount</th>
+                                <th>Payment Method</th>
+                                <th>Transaction Reference</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            ${list.length
+
+                                ? list.map((p, index) => `
+
+                                    <tr>
+
+                                        <td>${index + 1}</td>
+
+                                        <td>${esc(p.admission_no)}</td>
+
+                                        <td>${esc(p.student_name)}</td>
+
+                                        <td>${esc(p.class_name)}</td>
+
+                                        <td>${esc(p.academic_session)}</td>
+
+                                        <td>${esc(p.payment_date)}</td>
+
+                                        <td>${money(p.amount)}</td>
+
+                                        <td>${esc(p.payment_method)}</td>
+
+                                        <td>${esc(p.transaction_reference)}</td>
+
+                                    </tr>
+
+                                `).join("")
+
+                                : `
+
+                                    <tr>
+
+                                        <td colspan="9"
+                                            style="text-align:center;padding:25px;">
+
+                                            No payment records found.
+
+                                        </td>
+
+                                    </tr>
+
+                                `}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            `;
+
+        }
+
+
+        /* STUDENT PAYMENT HISTORY */
+
+        function paymentHistory() {
+
+            panel.innerHTML = `
+
+                <h3>Student Payment History</h3>
+
+                <div class="fm-grid fm-no-print">
+
+                    ${studentSelect(false)}
+
+                    ${sessionSelect(false)}
+
+                    ${field(
+
+                        "From Date",
+
+                        "from_date",
+
+                        "date"
+
+                    )}
+
+                    ${field(
+
+                        "To Date",
+
+                        "to_date",
+
+                        "date"
+
+                    )}
+
+                </div>
+
+                <div id="fmPaymentList"></div>
+
+                <div class="fm-total" id="fmHistoryTotal"></div>
+
+                <button type="button"
+                        class="fm-btn"
+                        data-print="yes">
+
+                    Print Payment History
+
+                </button>
+
+            `;
+
+
+            function render() {
+
+                const student = panel.querySelector(
+
+                    '[name="student_id"]'
+
+                ).value;
+
+                const session = panel.querySelector(
+
+                    '[name="academic_session"]'
+
+                ).value;
+
+                const fromDate = panel.querySelector(
+
+                    '[name="from_date"]'
+
+                ).value;
+
+                const toDate = panel.querySelector(
+
+                    '[name="to_date"]'
+
+                ).value;
+
+
+                const list = records("payments").filter(p => {
+
+                    const date = String(p.payment_date ?? "");
+
+                    return (
+
+                        (!student ||
+                            String(p.student_id) === student) &&
+
+                        (!session ||
+                            p.academic_session === session) &&
+
+                        (!fromDate || date >= fromDate) &&
+
+                        (!toDate || date <= toDate)
+
+                    );
+
+                });
+
+
+                panel.querySelector("#fmPaymentList").innerHTML =
+
+                    paymentTable(list);
+
+
+                panel.querySelector("#fmHistoryTotal").innerHTML = `
+
+                    Total Transactions: ${list.length}
+
+                    <br>
+
+                    Total Paid Amount:
+                    ${money(sum(list, "amount"))}
+
+                `;
+
+            }
+
+
+            panel.querySelectorAll("input, select")
+
+                .forEach(input => {
+
+                    input.addEventListener("change", render);
+
+                });
+
+
+            render();
+
+        }
+
+
+        /* FEE CONCESSION AND LATE FINE */
+
+        function adjustmentForm(type) {
+
+            const concession = type === "concession";
+
+            panel.innerHTML = `
+
+                <h3>
+
+                    ${concession
+
+                        ? "Manage Fee Concession"
+
+                        : "Manage Late Fee Fine"}
+
+                </h3>
+
+
+                <form id="fmForm">
+
+                    <input type="hidden"
+                           name="action"
+                           value="${concession
+
+                               ? "add_concession"
+
+                               : "add_fine"}">
+
+
+                    <div class="fm-grid">
+
+                        ${studentSelect()}
+
+                        ${sessionSelect()}
+
+                        ${select(
+
+                            "Outstanding Invoice",
+
+                            "invoice_id",
+
+                            [],
+
+                            true
+
+                        )}
+
+                        ${field(
+
+                            "Outstanding Balance (₹)",
+
+                            "outstanding",
+
+                            "number",
+
+                            false,
+
+                            "readonly"
+
+                        )}
+
+
+                        ${concession ? select(
+
+                            "Concession Type",
+
+                            "concession_type",
+
+                            [
+
+                                "Scholarship",
+
+                                "Sibling Discount",
+
+                                "Financial Assistance",
+
+                                "Merit Discount",
+
+                                "Special Approval",
+
+                                "Other"
+
+                            ],
+
+                            true
+
+                        ) : ""}
+
+
+                        ${field(
+
+                            concession
+
+                                ? "Concession Amount (₹)"
+
+                                : "Late Fine Amount (₹)",
+
+                            "amount",
+
+                            "number",
+
+                            true,
+
+                            'min="0.01" step="0.01"'
+
+                        )}
+
+
+                        ${field(
+
+                            "Effective Date",
+
+                            "effective_date",
+
+                            "date",
+
+                            true
+
+                        )}
+
+
+                        ${textarea(
+
+                            "Reason / Approval Details",
+
+                            "reason"
+
+                        )}
+
+                    </div>
+
+
+                    ${actions(
+
+                        concession
+
+                            ? "Save Fee Concession"
+
+                            : "Apply Late Fee Fine"
+
+                    )}
+
+                </form>
+
+            `;
+
+
+            const form = panel.querySelector("#fmForm");
+
+            form.elements.effective_date.value = today();
+
+            form.elements.reason.required = true;
+
+
+            function loadInvoices() {
+
+                const list = records("balances").filter(b =>
+
+                    String(b.student_id) ===
+                        form.elements.student_id.value &&
+
+                    b.academic_session ===
+                        form.elements.academic_session.value &&
+
+                    num(b.balance) > 0
+
+                );
+
+
+                form.elements.invoice_id.innerHTML = `
+
+                    <option value="">
+
+                        Select Outstanding Invoice
+
+                    </option>
+
+                    ${list.map(b => `
+
+                        <option value="${esc(b.id)}">
+
+                            ${esc(b.invoice_no)} -
+                            ${money(b.balance)}
+
+                        </option>
+
+                    `).join("")}
+
+                `;
+
+
+                loadBalance();
+
+            }
+
+
+            function loadBalance() {
+
+                const invoice = records("balances").find(b =>
+
+                    String(b.id) ===
+                        form.elements.invoice_id.value
+
+                );
+
+                form.elements.outstanding.value =
+
+                    invoice ? num(invoice.balance) : "";
+
+
+                if (concession && invoice) {
+
+                    form.elements.amount.max = num(invoice.balance);
+
+                } else {
+
+                    form.elements.amount.removeAttribute("max");
+
+                }
+
+            }
+
+
+            form.elements.student_id.addEventListener(
+
+                "change",
+
+                loadInvoices
+
+            );
+
+
+            form.elements.academic_session.addEventListener(
+
+                "change",
+
+                loadInvoices
+
+            );
+
+
+            form.elements.invoice_id.addEventListener(
+
+                "change",
+
+                loadBalance
+
+            );
+
+
+            form.addEventListener("reset", () => {
+
+                requestAnimationFrame(loadInvoices);
+
+            });
+
+
+            form.addEventListener("submit", saveForm);
+
+        }
+
+
+        /* REPORTS AND ANALYTICS */
+
+        function report(type) {
+
+            const titles = {
+
+                monthly_report: "Monthly Fee Collection Report",
+
+                class_report: "Class-wise Fee Report",
+
+                annual_report: "Annual Fee Report",
+
+                export: "Download Fee Report"
+
+            };
+
+
+            panel.innerHTML = `
+
+                <h3>${titles[type]}</h3>
+
+
+                <form id="fmReportForm" class="fm-no-print">
+
+                    <div class="fm-grid">
+
+                        ${sessionSelect()}
+
+                        ${select(
+
+                            "Class",
+
+                            "class_name",
+
+                            classes,
+
+                            false,
+
+                            "All Classes"
+
+                        )}
+
+
+                        ${type === "monthly_report" ? select(
+
+                            "Month",
+
+                            "month",
+
+                            months.map((m, index) => [
+
+                                String(index + 1).padStart(2, "0"),
+
+                                m
+
+                            ]),
+
+                            true
+
+                        ) : ""}
+
+
+                        ${type === "monthly_report" ? field(
+
+                            "Calendar Year",
+
+                            "year",
+
+                            "number",
+
+                            true,
+
+                            'min="2000" max="2100"'
+
+                        ) : ""}
+
+
+                        ${field("From Date", "from_date", "date")}
+
+                        ${field("To Date", "to_date", "date")}
+
+                    </div>
+
+
+                    <div class="fm-actions">
+
+                        <button type="submit"
+                                class="fm-btn">
+
+                            Generate Report
+
+                        </button>
+
+                        <button type="button"
+                                class="fm-btn fm-green"
+                                id="fmDownload">
+
+                            Download CSV / Excel Compatible
+
+                        </button>
+
+                        <button type="button"
+                                class="fm-btn fm-gray"
+                                id="fmPrintReport">
+
+                            Print / Save PDF
+
+                        </button>
+
+                    </div>
+
+                </form>
+
+
+                <div id="fmReportResult"></div>
+
+            `;
+
+
+            const form = panel.querySelector("#fmReportForm");
+
+            let reportRows = [];
+
+
+            if (form.elements.year) {
+
+                form.elements.year.value = new Date().getFullYear();
+
+            }
+
+
+            function generate() {
+
+                if (!form.reportValidity()) return false;
+
+                const data = new FormData(form);
+
+
+                if (
+
+                    data.get("from_date") &&
+
+                    data.get("to_date") &&
+
+                    data.get("from_date") > data.get("to_date")
+
+                ) {
+
+                    alert("Invalid date range.");
+
+                    return false;
+
+                }
+
+
+                reportRows = records("payments").filter(p => {
+
+                    const date = String(p.payment_date ?? "");
+
+                    return (
+
+                        p.academic_session ===
+                            data.get("academic_session") &&
+
+                        (!data.get("class_name") ||
+                            String(p.class_name) ===
+                            data.get("class_name")) &&
+
+                        (!data.get("from_date") ||
+                            date >= data.get("from_date")) &&
+
+                        (!data.get("to_date") ||
+                            date <= data.get("to_date")) &&
+
+                        (!data.get("month") ||
+                            date.slice(5, 7) === data.get("month")) &&
+
+                        (!data.get("year") ||
+                            date.slice(0, 4) === data.get("year"))
+
+                    );
+
+                });
+
+
+                let classSummary = "";
+
+
+                if (type === "class_report") {
+
+                    const selectedClass = data.get("class_name");
+
+                    const reportClasses = selectedClass
+
+                        ? [selectedClass]
+
+                        : classes;
+
+
+                    classSummary = `
+
+                        <h4>Class-wise Collection Summary</h4>
+
+                        <div class="fm-table-wrap">
+
+                            <table class="fm-table">
+
+                                <thead>
+
+                                    <tr>
+
+                                        <th>Class</th>
+                                        <th>Transactions</th>
+                                        <th>Total Collection</th>
+
+                                    </tr>
+
+                                </thead>
+
+                                <tbody>
+
+                                    ${reportClasses.map(c => {
+
+                                        const rows = reportRows.filter(p =>
+
+                                            String(p.class_name) === c
+
+                                        );
+
+                                        return `
+
+                                            <tr>
+
+                                                <td>${esc(c)}</td>
+
+                                                <td>${rows.length}</td>
+
+                                                <td>
+
+                                                    ${money(sum(rows, "amount"))}
+
+                                                </td>
+
+                                            </tr>
+
+                                        `;
+
+                                    }).join("")}
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    `;
+
+                }
+
+
+                const school = db.school || {};
+
+
+                panel.querySelector("#fmReportResult").innerHTML = `
+
+                    <div style="text-align:center;margin-top:25px;">
+
+                        <h2>${esc(school.name || "School Name")}</h2>
+
+                        <p>${esc(school.address || "")}</p>
+
+                        <p>${esc(school.affiliation || "")}</p>
+
+                        <h3>${titles[type]}</h3>
+
+                        <p>
+
+                            Academic Session:
+                            ${esc(data.get("academic_session"))}
+
+                        </p>
+
+                    </div>
+
+
+                    <div class="fm-total">
+
+                        Total Collection:
+
+                        ${money(sum(reportRows, "amount"))}
+
+                        <br>
+
+                        Total Transactions:
+
+                        ${reportRows.length}
+
+                    </div>
+
+
+                    ${classSummary}
+
+
+                    <h4>Payment Details</h4>
+
+                    ${paymentTable(reportRows)}
+
+                `;
+
+
+                return true;
+
+            }
+
+
+            form.addEventListener("submit", event => {
+
+                event.preventDefault();
+
+                generate();
+
+            });
+
+
+            panel.querySelector("#fmDownload")
+
+                .addEventListener("click", () => {
+
+                    if (generate()) {
+
+                        downloadCSV(reportRows);
+
+                    }
+
+                });
+
+
+            panel.querySelector("#fmPrintReport")
+
+                .addEventListener("click", () => {
+
+                    if (generate()) {
+
+                        window.print();
+
+                    }
+
+                });
+
+        }
+
+
+        /* DOWNLOAD CSV REPORT */
+
+        function downloadCSV(list) {
+
+            const columns = [
+
+                ["Admission Number", "admission_no"],
+
+                ["Student Name", "student_name"],
+
+                ["Class", "class_name"],
+
+                ["Academic Session", "academic_session"],
+
+                ["Payment Date", "payment_date"],
+
+                ["Amount", "amount"],
+
+                ["Payment Method", "payment_method"],
+
+                ["Transaction Reference", "transaction_reference"]
+
+            ];
+
+
+            function csvCell(value) {
+
+                let text = String(value ?? "");
+
+
+                // Prevent spreadsheet formula injection.
+
+                if (/^[\s]*[=+\-@\t\r]/.test(text)) {
+
+                    text = "'" + text;
+
+                }
+
+
+                return '"' + text.replaceAll('"', '""') + '"';
+
+            }
+
+
+            const rows = [
+
+                columns.map(c => csvCell(c[0])).join(","),
+
+                ...list.map(p =>
+
+                    columns.map(c => csvCell(p[c[1]])).join(",")
+
+                )
+
+            ];
+
+
+            const blob = new Blob(
+
+                ["\uFEFF" + rows.join("\r\n")],
+
+                {
+
+                    type: "text/csv;charset=utf-8;"
+
+                }
+
+            );
+
+
+            const url = URL.createObjectURL(blob);
+
+            const link = document.createElement("a");
+
+            link.href = url;
+
+            link.download = "school_fee_report_" + today() + ".csv";
+
+            document.body.appendChild(link);
+
+            link.click();
+
+            link.remove();
+
+
+            setTimeout(() => {
+
+                URL.revokeObjectURL(url);
+
+            }, 1000);
+
+        }
+
+
+        /* FLASK BACKEND CONNECTION */
+
+        async function request(data) {
+
+            const headers = {};
+
+            const csrf = document.querySelector(
+
+                'meta[name="csrf-token"]'
+
+            );
+
+
+            if (csrf) {
+
+                headers["X-CSRFToken"] = csrf.content;
+
+            }
+
+
+            const response = await fetch(
+
+                "/admin/fee_management/action",
+
+                {
+
+                    method: "POST",
+
+                    body: data,
+
+                    headers: headers,
+
+                    credentials: "same-origin"
+
+                }
+
+            );
+
+
+            if (!response.ok) {
+
+                throw new Error(
+
+                    "Backend request failed. HTTP " +
+
+                    response.status
+
+                );
+
+            }
+
+
+            const contentType =
+
+                response.headers.get("content-type") || "";
+
+
+            if (!contentType.includes("application/json")) {
+
+                throw new Error(
+
+                    "Expected a JSON response from Flask."
+
+                );
+
+            }
+
+
+            const result = await response.json();
+
+
+            if (!result.success) {
+
+                throw new Error(
+
+                    result.message || "Operation failed."
+
+                );
+
+            }
+
+
+            if (
+
+                result.data &&
+
+                typeof result.data === "object"
+
+            ) {
+
+                db = {
+
+                    ...db,
+
+                    ...result.data
+
+                };
+
+            } else {
+
+                throw new Error(
+
+                    "Updated database records were not returned. " +
+
+                    "Reload the page before retrying."
+
+                );
+
+            }
+
+
+            return result;
+
+        }
+
+
+        /* SAVE AND UPDATE FORMS */
+
+        async function saveForm(event) {
+
+            event.preventDefault();
+
+            const form = event.target;
+
+            const data = new FormData(form);
+
+            const action = data.get("action");
+
+
+            if (
+
+                ["add_session", "edit_session"].includes(action) &&
+
+                data.get("end_date") <= data.get("start_date")
+
+            ) {
+
+                message(
+
+                    "End date must be after the start date."
+
+                );
+
+                return;
+
+            }
+
+
+            if (
+
+                action === "add_structure" &&
+
+                data.get("class_name") === "all"
+
+            ) {
+
+                if (!confirm(
+
+                    "Apply this fee structure to all 15 classes?"
+
+                )) return;
+
+            }
+
+
+            if (
+
+                action === "add_concession" &&
+
+                num(data.get("amount")) >
+
+                num(data.get("outstanding"))
+
+            ) {
+
+                message(
+
+                    "Concession cannot exceed outstanding balance."
+
+                );
+
+                return;
+
+            }
+
+
+            if (
+
+                ["add_concession", "add_fine"].includes(action)
+
+            ) {
+
+                if (!confirm(
+
+                    "Confirm this student fee adjustment?"
+
+                )) return;
+
+            }
+
+
+            const button = form.querySelector(
+
+                'button[type="submit"]'
+
+            );
+
+            const original = button.textContent;
+
+
+            button.disabled = true;
+
+            button.textContent = "Saving...";
+
+
+            try {
+
+                const result = await request(data);
+
+
+                alert(
+
+                    result.message || "Saved successfully."
+
+                );
+
+
+                if (
+
+                    ["add_structure", "edit_structure"]
+
+                        .includes(action)
+
+                ) {
+
+                    viewStructures();
+
+                } else if (
+
+                    ["add_session", "edit_session"]
+
+                        .includes(action)
+
+                ) {
+
+                    sessionForm();
+
+                } else {
+
+                    dashboard();
+
+                }
+
+            } catch (error) {
+
+                message(error.message);
+
+            } finally {
+
+                button.disabled = false;
+
+                button.textContent = original;
+
+            }
+
+        }
+
+
+        /* DEACTIVATE FEE STRUCTURE */
+
+        async function deactivateStructure(id) {
+
+            if (!confirm(
+
+                "Deactivate this fee structure? " +
+
+                "Existing payment records must be retained."
+
+            )) return;
+
+
+            const data = new FormData();
+
+            data.set("action", "deactivate_structure");
+
+            data.set("record_id", id);
+
+
+            try {
+
+                const result = await request(data);
+
+                alert(
+
+                    result.message ||
+
+                    "Fee structure deactivated successfully."
+
+                );
+
+                viewStructures();
+
+            } catch (error) {
+
+                alert(error.message);
+
+            }
+
+        }
+
+
+        /* OPEN ALL SECTIONS */
+
+        function openPage(page) {
+
+            switch (page) {
+
+                case "dashboard":
+
+                    dashboard();
+
+                    break;
+
+
+                case "add_structure":
+
+                    feeStructureForm();
+
+                    break;
+
+
+                case "structures":
+
+                    viewStructures();
+
+                    break;
+
+
+                case "session":
+
+                    sessionForm();
+
+                    break;
+
+
+                case "students":
+
+                    studentFees();
+
+                    break;
+
+
+                case "paid":
+
+                case "pending":
+
+                case "overdue":
+
+                    studentFees(page);
+
+                    break;
+
+
+                case "history":
+
+                    paymentHistory();
+
+                    break;
+
+
+                case "concession":
+
+                case "fine":
+
+                    adjustmentForm(page);
+
+                    break;
+
+
+                case "monthly_report":
+
+                case "class_report":
+
+                case "annual_report":
+
+                case "export":
+
+                    report(page);
+
+                    break;
+
+
+                default:
+
+                    dashboard();
+
+            }
+
+        }
+
+
+        /* CONNECT ALL BUTTONS */
+
+        app.addEventListener("click", event => {
+
+            const button = event.target.closest("button");
+
+            if (!button || !app.contains(button)) return;
+
+
+            try {
+
+                if (button.dataset.page) {
+
+                    app.querySelectorAll(".fm-menu")
+
+                        .forEach(b => {
+
+                            b.classList.remove("active");
+
+                        });
+
+
+                    button.classList.add("active");
+
+
+                    openPage(button.dataset.page);
+
+                }
+
+
+                if (button.dataset.go) {
+
+                    openPage(button.dataset.go);
+
+                }
+
+
+                if (button.dataset.edit) {
+
+                    const record = records("structures").find(r =>
+
+                        String(r.id) === button.dataset.edit
+
+                    );
+
+
+                    if (record) {
+
+                        feeStructureForm(record);
+
+                    } else {
+
+                        alert("Fee structure not found.");
+
+                    }
+
+                }
+
+
+                if (button.dataset.editSession) {
+
+                    const record = records("sessions").find(s =>
+
+                        String(s.id) === button.dataset.editSession
+
+                    );
+
+
+                    if (record) {
+
+                        sessionForm(record);
+
+                    } else {
+
+                        alert("Academic session not found.");
+
+                    }
+
+                }
+
+
+                if (button.dataset.deactivate) {
+
+                    button.disabled = true;
+
+                    deactivateStructure(
+
+                        button.dataset.deactivate
+
+                    ).finally(() => {
+
+                        button.disabled = false;
+
+                    });
+
+                }
+
+
+                if (button.dataset.print) {
+
+                    window.print();
+
+                }
+
+            } catch (error) {
+
+                console.error(error);
+
+                alert(
+
+                    "Unable to open section: " + error.message
+
+                );
+
+            }
+
+        });
+
+
+        /* INITIAL DASHBOARD */
+
+        dashboard();
+
+    }
+
+
+    /* WAIT FOR HTML TO LOAD */
+
+    if (document.readyState === "loading") {
+
+        document.addEventListener(
+
+            "DOMContentLoaded",
+
+            initializeFeeManagement
+
+        );
+
+    } else {
+
+        initializeFeeManagement();
+
+    }
+
+})();
+
+</script>
+{% endblock %}
+

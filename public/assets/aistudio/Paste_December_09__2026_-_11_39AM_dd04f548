@@ -1,0 +1,747 @@
+
+<style>
+    .acad-card {
+        border: 1px solid #d4af37;
+        border-top: 5px solid #1b365d;
+        border-radius: 10px;
+        background: #ffffff;
+    }
+    .acad-header {
+        background: linear-gradient(135deg, #1b365d 0%, #24477a 100%);
+        color: #ffffff;
+        border-bottom: 3px solid #d4af37;
+    }
+    .section-banner {
+        background-color: #f8fafc;
+        border-left: 4px solid #d4af37;
+        color: #1b365d;
+        font-weight: 700;
+        padding: 8px 12px;
+        margin-top: 18px;
+        margin-bottom: 12px;
+        border-radius: 0 6px 6px 0;
+    }
+    .btn-gold {
+        background-color: #d4af37;
+        color: #1b365d;
+        font-weight: 700;
+        border: none;
+    }
+    .btn-gold:hover {
+        background-color: #c29b22;
+        color: #1b365d;
+    }
+    .period-row {
+        display: grid;
+        grid-template-columns: 1fr 1.1fr 1.1fr 1.2fr 1.2fr auto;
+        gap: 10px;
+        align-items: end;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 12px;
+        margin-bottom: 10px;
+    }
+    .preview-box {
+        border: 1px dashed #cbd5e1;
+        border-radius: 8px;
+        min-height: 100px;
+        padding: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #fafcff;
+        margin-top: 8px;
+        color: #64748b;
+        font-size: 13px;
+    }
+    .preview-box img {
+        max-width: 100%;
+        max-height: 110px;
+        object-fit: contain;
+    }
+    .school-logo-preview {
+        width: 78px;
+        height: 78px;
+        object-fit: contain;
+        border: 1px dashed #cbd5e1;
+        border-radius: 8px;
+        padding: 4px;
+        background: #fff;
+    }
+    @media (max-width: 900px) {
+        .period-row {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .period-row .remove-btn {
+            grid-column: 1 / -1;
+        }
+    }
+    @media (max-width: 576px) {
+        .period-row {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    /* Print Styling */
+    #printArea {
+        display: none;
+    }
+    @media print {
+        @page {
+            size: A4 portrait;
+            margin: 12mm;
+        }
+        body * {
+            visibility: hidden;
+        }
+        #printArea, #printArea * {
+            visibility: visible;
+        }
+        #printArea {
+            display: block !important;
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            background: #fff;
+            color: #111;
+            font-family: Arial, sans-serif;
+        }
+        .print-school-header {
+            display: grid;
+            grid-template-columns: 85px 1fr;
+            gap: 12px;
+            align-items: center;
+            text-align: center;
+            border-bottom: 2px solid #1b365d;
+            padding-bottom: 10px;
+            margin-bottom: 12px;
+        }
+        .print-school-header img {
+            width: 80px;
+            height: 80px;
+            object-fit: contain;
+        }
+        .print-school-header .school-name {
+            font-size: 20px;
+            font-weight: 800;
+            margin: 0 0 3px;
+            color: #111;
+        }
+        .print-school-header p {
+            font-size: 11px;
+            margin: 2px 0;
+            color: #222;
+        }
+        .print-school-header .document-title {
+            font-weight: 800;
+            font-size: 13px;
+            margin-top: 6px;
+            text-decoration: underline;
+        }
+        .print-meta {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin: 10px 0;
+            font-size: 13px;
+        }
+        .print-sheet table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+            margin-top: 10px;
+        }
+        .print-sheet th, .print-sheet td {
+            border: 1px solid #333;
+            padding: 8px;
+            text-align: left;
+            vertical-align: top;
+        }
+        .print-sheet th {
+            background: #edf1f5 !important;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+        .print-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 30px;
+            margin-top: 55px;
+            page-break-inside: avoid;
+        }
+        .sign-block, .seal-block {
+            width: 42%;
+            text-align: center;
+            font-size: 12px;
+        }
+        .sign-block img {
+            display: block;
+            max-width: 180px;
+            max-height: 80px;
+            object-fit: contain;
+            margin: 0 auto 5px;
+        }
+        .seal-block img {
+            display: block;
+            max-width: 110px;
+            max-height: 95px;
+            object-fit: contain;
+            margin: 0 auto 5px;
+        }
+        .sign-line {
+            border-top: 1px solid #333;
+            padding-top: 6px;
+        }
+    }
+</style>
+
+<!-- Quick Academic Management Navigation -->
+<div class="d-flex flex-wrap gap-2 mb-3 no-print">
+    <a href="{{ url_for('principal_panel') }}#academic-mgmt-section" class="btn btn-sm btn-outline-secondary">
+        <i class="fa-solid fa-arrow-left me-1"></i>Back to Principal Dashboard
+    </a>
+    <a href="{{ url_for('daily_substitute_timetable') }}" class="btn btn-sm btn-primary">
+        <i class="fa-solid fa-user-clock me-1"></i>Daily Substitute Timetable
+    </a>
+    <a href="{{ url_for('complete_school_timetable') }}" class="btn btn-sm btn-outline-primary">
+        <i class="fa-solid fa-table-cells me-1"></i>Complete School Timetable
+    </a>
+    <a href="{{ url_for('teacher_assignment_form') }}" class="btn btn-sm btn-outline-primary">
+        <i class="fa-solid fa-chalkboard-user me-1"></i>Teacher Assignment Form
+    </a>
+</div>
+
+<div class="acad-card shadow-sm mb-4 no-print">
+    <div class="acad-header p-3 p-md-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+            <span class="badge bg-warning text-dark mb-1">Academic Management • Session {{ site.session_year }}</span>
+            <h4 class="mb-0 fw-bold"><i class="fa-solid fa-user-clock me-2 text-warning"></i>Daily Substitute Teacher Timetable</h4>
+            <div class="small text-white-50">Record absent teachers and assign substitute teachers for each period</div>
+        </div>
+        <div class="text-md-end small">
+            <button type="button" class="btn btn-sm btn-outline-light" id="loadSavedBtn">
+                <i class="fa-solid fa-folder-open me-1"></i>Load Saved Date
+            </button>
+        </div>
+    </div>
+
+    <div class="p-3 p-md-4">
+        <!-- Saved Substitute Timetables List (Appears / Updates After Save) -->
+        <div id="savedTimetablesBox" class="border rounded bg-light p-3 mb-3 d-none">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <strong class="text-primary small">
+                    <i class="fa-solid fa-clock-rotate-left me-1"></i>Saved Substitute Timetables
+                </strong>
+                <span class="badge bg-secondary" id="savedCountBadge">0</span>
+            </div>
+            <div id="savedTimetablesList" class="d-flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- PDF Header School Details -->
+        <div class="section-banner mt-0">School Details for PDF Header</div>
+        <div class="row g-3 bg-light p-3 rounded border mb-3">
+            <div class="col-md-6">
+                <label for="profileSchoolName" class="form-label small fw-semibold">School Name</label>
+                <input id="profileSchoolName" class="form-control form-control-sm" value="{{ site.school_name or '' }}" placeholder="Enter official school name">
+            </div>
+            <div class="col-md-6">
+                <label for="profileSchoolAddress" class="form-label small fw-semibold">School Address</label>
+                <input id="profileSchoolAddress" class="form-control form-control-sm" value="{{ site.address or '' }}" placeholder="Full address">
+            </div>
+            <div class="col-md-4">
+                <label for="profileBoard" class="form-label small fw-semibold">Board / Affiliation</label>
+                <input id="profileBoard" class="form-control form-control-sm" value="{{ site.affiliation_badge or '' }}" placeholder="e.g. CBSE / ICSE / State Board">
+            </div>
+            <div class="col-md-4">
+                <label for="profileUdise" class="form-label small fw-semibold">UDISE Code</label>
+                <input id="profileUdise" class="form-control form-control-sm" placeholder="Enter UDISE code">
+            </div>
+            <div class="col-md-4">
+                <label for="profileLogo" class="form-label small fw-semibold">School Logo</label>
+                <div class="d-flex align-items-center gap-2">
+                    <input id="profileLogo" type="file" accept="image/*" class="form-control form-control-sm">
+                    <img id="profileLogoPreview" class="school-logo-preview" src="{{ site.school_banner_url or '' }}" alt="Logo">
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 1: Day Details -->
+        <div class="section-banner">Section 1 – Day Details</div>
+        <div class="row g-3">
+            <div class="col-md-3">
+                <label for="schoolName" class="form-label small fw-semibold">School Name</label>
+                <input id="schoolName" class="form-control form-control-sm" value="{{ site.school_name or '' }}" placeholder="Enter school name">
+            </div>
+            <div class="col-md-3">
+                <label for="timetableDate" class="form-label small fw-semibold">Date <span class="text-danger">*</span></label>
+                <input id="timetableDate" type="date" class="form-control form-control-sm" value="{{ today }}" required>
+            </div>
+            <div class="col-md-3">
+                <label for="dayName" class="form-label small fw-semibold">Day <span class="text-danger">*</span></label>
+                <select id="dayName" class="form-select form-select-sm">
+                    <option value="">Select day</option>
+                    <option>Monday</option>
+                    <option>Tuesday</option>
+                    <option>Wednesday</option>
+                    <option>Thursday</option>
+                    <option>Friday</option>
+                    <option>Saturday</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label for="preparedBy" class="form-label small fw-semibold">Prepared By</label>
+                <input id="preparedBy" class="form-control form-control-sm" value="{{ current_user.full_name if current_user else 'Principal Office' }}" placeholder="Name / Office">
+            </div>
+        </div>
+
+        <!-- Section 2: Substitute Period Assignments -->
+        <div class="section-banner">Section 2 – Substitute Period Assignments</div>
+        <p class="small text-muted mb-2">Add one row for every period requiring a substitute teacher. Suggestions are auto-loaded from your school classes, subjects, and teachers.</p>
+
+        <datalist id="classListOptions">
+            {% for c in classes %}
+                <option value="{{ c.class_name }}{% if c.section_name %} - {{ c.section_name }}{% endif %}">
+            {% endfor %}
+        </datalist>
+        <datalist id="subjectListOptions">
+            {% for s in subjects %}
+                <option value="{{ s.subject_name }}">
+            {% endfor %}
+        </datalist>
+        <datalist id="teacherListOptions">
+            {% for t in teachers %}
+                <option value="{{ t.full_name }}">
+            {% endfor %}
+        </datalist>
+
+        <div id="periodRows"></div>
+        <div class="mt-2">
+            <button type="button" class="btn btn-sm btn-outline-primary" id="addPeriod">
+                <i class="fa-solid fa-plus me-1"></i>Add More Period
+            </button>
+        </div>
+
+        <!-- Section 3: Principal Signature and School Seal -->
+        <div class="section-banner">Section 3 – Principal Signature and School Seal</div>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label for="signatureFile" class="form-label small fw-semibold">Upload Principal Signature</label>
+                <input id="signatureFile" type="file" accept="image/*" class="form-control form-control-sm">
+                <div class="preview-box" id="signaturePreview">Signature preview</div>
+            </div>
+            <div class="col-md-6">
+                <label for="sealFile" class="form-label small fw-semibold">Upload School Seal</label>
+                <input id="sealFile" type="file" accept="image/*" class="form-control form-control-sm">
+                <div class="preview-box" id="sealPreview">School seal preview</div>
+            </div>
+        </div>
+
+        <!-- Section 4: Save, Send and Print -->
+        <div class="section-banner">Section 4 – Save, Send and Print</div>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label for="teacherEmails" class="form-label small fw-semibold">Teacher Email Addresses</label>
+                <textarea id="teacherEmails" rows="3" class="form-control form-control-sm" placeholder="Email addresses separated by commas"></textarea>
+            </div>
+            <div class="col-md-6">
+                <label for="messageNote" class="form-label small fw-semibold">Message / Instructions to Teachers</label>
+                <textarea id="messageNote" rows="3" class="form-control form-control-sm" placeholder="Please follow today's substitute timetable."></textarea>
+            </div>
+        </div>
+
+        <!-- Hidden Form for Optional Server DB Save -->
+        <form id="serverSaveForm" method="post" class="d-none">
+            <input type="hidden" name="action" value="save_substitute_timetable">
+            <input type="hidden" name="payload_json" id="payloadJsonInput">
+        </form>
+
+        <div class="d-flex flex-wrap gap-2 justify-content-end mt-4 pt-3 border-top">
+            <button type="button" class="btn btn-sm btn-outline-secondary" id="saveBtn">
+                <i class="fa-solid fa-floppy-disk me-1"></i>Save in Browser & Portal
+            </button>
+            <button type="button" class="btn btn-sm btn-success" id="sendBtn">
+                <i class="fa-solid fa-share-nodes me-1"></i>Send to Teachers
+            </button>
+            <button type="button" class="btn btn-sm btn-gold" id="printBtn">
+                <i class="fa-solid fa-print me-1"></i>Print / Save PDF
+            </button>
+        </div>
+        <div id="status" class="fw-bold text-success small mt-2" role="status"></div>
+    </div>
+</div>
+
+<!-- Print Area -->
+<section id="printArea" aria-live="polite"></section>
+
+<script>
+(function () {
+    const rows = document.getElementById('periodRows');
+    const statusBox = document.getElementById('status');
+    const savedBox = document.getElementById('savedTimetablesBox');
+    const savedList = document.getElementById('savedTimetablesList');
+    const savedBadge = document.getElementById('savedCountBadge');
+
+    let schoolLogoData = document.getElementById('profileLogoPreview').getAttribute('src') || '';
+    let periodCounter = 0;
+    let signatureData = '';
+    let sealData = '';
+
+    function escapeHtml(value) {
+        return String(value ?? '').replace(/[&<>"']/g, c => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[c]));
+    }
+
+    function getSavedEntries() {
+        const entries = [];
+        for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (!k || !k.startsWith('dailySubstitution_') || k === 'dailySubstitutionLatest') continue;
+            try {
+                const parsed = JSON.parse(localStorage.getItem(k) || '{}');
+                if (parsed.date) {
+                    entries.push(parsed);
+                }
+            } catch (e) {
+                console.warn(e);
+            }
+        }
+        entries.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+        return entries;
+    }
+
+    function renderSavedEntries() {
+        const entries = getSavedEntries();
+        if (!entries.length) {
+            savedBox.classList.add('d-none');
+            return;
+        }
+        savedBox.classList.remove('d-none');
+        savedBadge.textContent = String(entries.length);
+        savedList.innerHTML = entries.map(entry => {
+            const count = (entry.periods || []).filter(p => p.period || p.className || p.subject || p.absent || p.substitute).length;
+            return `
+            <div class="d-flex align-items-center gap-2 border rounded bg-white px-2 py-1 small">
+                <span><strong>${escapeHtml(entry.date)}</strong> (${escapeHtml(entry.day || '')}) • ${count} period(s)</span>
+                <button type="button" class="btn btn-sm btn-outline-primary py-0 px-2 edit-saved-btn" data-date="${escapeHtml(entry.date)}">
+                    <i class="fa-solid fa-pen me-1"></i>Edit
+                </button>
+            </div>`;
+        }).join('');
+
+        savedList.querySelectorAll('.edit-saved-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const targetDate = btn.dataset.date;
+                document.getElementById('timetableDate').value = targetDate;
+                document.getElementById('timetableDate').dispatchEvent(new Event('change'));
+                loadSavedForDate(targetDate);
+                document.getElementById('timetableDate').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            });
+        });
+    }
+
+    function loadSchoolProfile() {
+        try {
+            const p = JSON.parse(localStorage.getItem('schoolIdentityProfile') || '{}');
+            if (p.name) document.getElementById('profileSchoolName').value = p.name;
+            if (p.address) document.getElementById('profileSchoolAddress').value = p.address;
+            if (p.board) document.getElementById('profileBoard').value = p.board;
+            if (p.udise) document.getElementById('profileUdise').value = p.udise;
+            if (p.logo) {
+                schoolLogoData = p.logo;
+                document.getElementById('profileLogoPreview').src = schoolLogoData;
+            }
+        } catch (e) {
+            console.warn(e);
+        }
+    }
+
+    function getSchoolProfile() {
+        return {
+            name: document.getElementById('profileSchoolName').value.trim(),
+            address: document.getElementById('profileSchoolAddress').value.trim(),
+            board: document.getElementById('profileBoard').value.trim(),
+            udise: document.getElementById('profileUdise').value.trim(),
+            logo: schoolLogoData
+        };
+    }
+
+    function saveSchoolProfile() {
+        try {
+            localStorage.setItem('schoolIdentityProfile', JSON.stringify(getSchoolProfile()));
+        } catch (e) {
+            console.warn('Could not save profile to localStorage:', e);
+        }
+    }
+
+    function schoolPrintHeader(title) {
+        const p = getSchoolProfile();
+        return `
+        <div class="print-school-header">
+            <div>${p.logo ? `<img src="${p.logo}" alt="School logo">` : ''}</div>
+            <div>
+                <div class="school-name">${escapeHtml(p.name || 'SCHOOL NAME')}</div>
+                ${p.address ? `<p>${escapeHtml(p.address)}</p>` : ''}
+                ${p.board ? `<p>Affiliated to: ${escapeHtml(p.board)}</p>` : ''}
+                ${p.udise ? `<p>UDISE Code: ${escapeHtml(p.udise)}</p>` : ''}
+                <p class="document-title">${escapeHtml(title)}</p>
+            </div>
+        </div>`;
+    }
+
+    function addPeriod(data = {}) {
+        periodCounter++;
+        const row = document.createElement('div');
+        row.className = 'period-row';
+        row.innerHTML = `
+            <div>
+                <label class="form-label small fw-semibold mb-1">Period</label>
+                <input class="form-control form-control-sm period-name" value="${escapeHtml(data.period || 'Period ' + periodCounter)}" placeholder="Period ${periodCounter}">
+            </div>
+            <div>
+                <label class="form-label small fw-semibold mb-1">Class / Section</label>
+                <input class="form-control form-control-sm class-name" list="classListOptions" value="${escapeHtml(data.className || '')}" placeholder="e.g. Class 5 - A">
+            </div>
+            <div>
+                <label class="form-label small fw-semibold mb-1">Subject</label>
+                <input class="form-control form-control-sm subject" list="subjectListOptions" value="${escapeHtml(data.subject || '')}" placeholder="Subject">
+            </div>
+            <div>
+                <label class="form-label small fw-semibold mb-1">Absent Teacher</label>
+                <input class="form-control form-control-sm absent" list="teacherListOptions" value="${escapeHtml(data.absent || '')}" placeholder="Absent teacher">
+            </div>
+            <div>
+                <label class="form-label small fw-semibold mb-1">Substitute Teacher</label>
+                <input class="form-control form-control-sm substitute" list="teacherListOptions" value="${escapeHtml(data.substitute || '')}" placeholder="Substitute teacher">
+            </div>
+            <button type="button" class="btn btn-sm btn-outline-danger remove-btn">Remove</button>
+        `;
+
+        row.querySelector('.remove-btn').addEventListener('click', () => {
+            if (rows.children.length === 1) {
+                row.querySelectorAll('input').forEach(i => i.value = '');
+            } else {
+                row.remove();
+            }
+        });
+        rows.appendChild(row);
+    }
+
+    function getData() {
+        return {
+            schoolName: document.getElementById('schoolName').value.trim() || getSchoolProfile().name,
+            date: document.getElementById('timetableDate').value,
+            day: document.getElementById('dayName').value,
+            preparedBy: document.getElementById('preparedBy').value.trim(),
+            note: document.getElementById('messageNote').value.trim(),
+            emails: document.getElementById('teacherEmails').value.trim(),
+            periods: [...rows.querySelectorAll('.period-row')].map(r => ({
+                period: r.querySelector('.period-name').value.trim(),
+                className: r.querySelector('.class-name').value.trim(),
+                subject: r.querySelector('.subject').value.trim(),
+                absent: r.querySelector('.absent').value.trim(),
+                substitute: r.querySelector('.substitute').value.trim()
+            }))
+        };
+    }
+
+    function previewFile(input, previewEl, which) {
+        const file = input.files?.[0];
+        if (!file) return;
+        if (!file.type.startsWith('image/')) {
+            statusBox.textContent = 'Please select an image file.';
+            return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+            if (which === 'signature') signatureData = reader.result;
+            else sealData = reader.result;
+            previewEl.innerHTML = `<img src="${reader.result}" alt="${which}">`;
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function buildPrint() {
+        const d = getData();
+        const valid = d.periods.filter(p => p.period || p.className || p.subject || p.absent || p.substitute);
+        document.getElementById('printArea').innerHTML = `
+        <div class="print-sheet">
+            ${schoolPrintHeader('DAILY SUBSTITUTE TEACHER TIMETABLE')}
+            <div class="print-meta">
+                <div><strong>Date:</strong> ${escapeHtml(d.date || '—')}<br><strong>Day:</strong> ${escapeHtml(d.day || '—')}</div>
+                <div><strong>Prepared by:</strong> ${escapeHtml(d.preparedBy || 'School Office')}</div>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Period</th>
+                        <th>Class / Section</th>
+                        <th>Subject</th>
+                        <th>Absent Teacher</th>
+                        <th>Substitute Teacher</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${valid.map(p => `
+                    <tr>
+                        <td>${escapeHtml(p.period)}</td>
+                        <td>${escapeHtml(p.className)}</td>
+                        <td>${escapeHtml(p.subject)}</td>
+                        <td>${escapeHtml(p.absent)}</td>
+                        <td><strong>${escapeHtml(p.substitute)}</strong></td>
+                    </tr>`).join('')}
+                </tbody>
+            </table>
+            ${d.note ? `<p style="margin-top:14px;font-size:12px"><strong>Note:</strong> ${escapeHtml(d.note)}</p>` : ''}
+            <div class="print-footer">
+                <div class="sign-block">
+                    ${signatureData ? `<img src="${signatureData}" alt="Principal signature">` : ''}
+                    <div class="sign-line">Principal's Signature</div>
+                </div>
+                <div class="seal-block">
+                    ${sealData ? `<img src="${sealData}" alt="School seal">` : ''}
+                    <div>Official School Seal</div>
+                </div>
+            </div>
+        </div>`;
+    }
+
+    function saveData() {
+        saveSchoolProfile();
+        const d = getData();
+        if (!d.date || !d.day) {
+            statusBox.textContent = 'Please select date and day.';
+            return false;
+        }
+        try {
+            const key = 'dailySubstitution_' + d.date;
+            localStorage.setItem(key, JSON.stringify({ ...d, signatureData, sealData }));
+            localStorage.setItem('dailySubstitutionLatest', JSON.stringify({ ...d, signatureData, sealData }));
+            renderSavedEntries();
+            statusBox.textContent = 'Daily substitute timetable saved. Click "Edit" above anytime to modify.';
+        } catch (e) {
+            statusBox.textContent = 'Saved locally (images too large for browser cache).';
+        }
+        document.getElementById('payloadJsonInput').value = JSON.stringify(d);
+        document.getElementById('serverSaveForm').submit();
+        return true;
+    }
+
+    function loadSavedForDate(dateStr) {
+        const raw = localStorage.getItem('dailySubstitution_' + dateStr) || localStorage.getItem('dailySubstitutionLatest');
+        if (!raw) {
+            statusBox.textContent = 'No saved substitute timetable found for this date.';
+            return;
+        }
+        try {
+            const d = JSON.parse(raw);
+            if (d.date) document.getElementById('timetableDate').value = d.date;
+            if (d.day) document.getElementById('dayName').value = d.day;
+            if (d.preparedBy) document.getElementById('preparedBy').value = d.preparedBy;
+            if (d.note) document.getElementById('messageNote').value = d.note;
+            if (d.emails) document.getElementById('teacherEmails').value = d.emails;
+            if (d.signatureData) {
+                signatureData = d.signatureData;
+                document.getElementById('signaturePreview').innerHTML = `<img src="${signatureData}" alt="signature">`;
+            }
+            if (d.sealData) {
+                sealData = d.sealData;
+                document.getElementById('sealPreview').innerHTML = `<img src="${sealData}" alt="seal">`;
+            }
+            rows.innerHTML = '';
+            periodCounter = 0;
+            (d.periods && d.periods.length ? d.periods : [{}]).forEach(addPeriod);
+            statusBox.textContent = `Editing saved timetable for ${d.date || dateStr}. Make changes and click Save.`;
+        } catch (e) {
+            console.warn(e);
+        }
+    }
+
+    document.getElementById('profileLogo').addEventListener('change', e => {
+        const file = e.target.files?.[0];
+        if (!file || !file.type.startsWith('image/')) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+            schoolLogoData = reader.result;
+            document.getElementById('profileLogoPreview').src = schoolLogoData;
+            saveSchoolProfile();
+        };
+        reader.readAsDataURL(file);
+    });
+
+    ['profileSchoolName', 'profileSchoolAddress', 'profileBoard', 'profileUdise'].forEach(id => {
+        document.getElementById(id).addEventListener('change', saveSchoolProfile);
+    });
+
+    document.getElementById('signatureFile').addEventListener('change', e =>
+        previewFile(e.target, document.getElementById('signaturePreview'), 'signature')
+    );
+    document.getElementById('sealFile').addEventListener('change', e =>
+        previewFile(e.target, document.getElementById('sealPreview'), 'seal')
+    );
+
+    document.getElementById('addPeriod').addEventListener('click', () => addPeriod());
+    document.getElementById('saveBtn').addEventListener('click', saveData);
+    document.getElementById('loadSavedBtn').addEventListener('click', () =>
+        loadSavedForDate(document.getElementById('timetableDate').value)
+    );
+
+    document.getElementById('printBtn').addEventListener('click', () => {
+        const d = getData();
+        if (!d.date || !d.day) {
+            statusBox.textContent = 'Please select date and day before printing.';
+            return;
+        }
+        saveSchoolProfile();
+        buildPrint();
+        window.print();
+    });
+
+    document.getElementById('sendBtn').addEventListener('click', async () => {
+        const d = getData();
+        if (!d.date || !d.day) {
+            statusBox.textContent = 'Please select date and day before sending.';
+            return;
+        }
+        const lines = d.periods
+            .filter(p => p.period || p.className || p.subject || p.absent || p.substitute)
+            .map(p => `${p.period}: ${p.className} | ${p.subject} | Absent: ${p.absent} | Substitute: ${p.substitute}`);
+        const textMessage = `${d.schoolName || 'School'}\nDaily Substitute Teacher Timetable\nDate: ${d.date} (${d.day})\n\n${lines.join('\n')}\n\n${d.note || 'Please follow the above substitution timetable.'}`;
+        const emails = d.emails.split(',').map(x => x.trim()).filter(Boolean);
+
+        if (navigator.share) {
+            try {
+                await navigator.share({ title: 'Daily Substitute Teacher Timetable', text: textMessage });
+                statusBox.textContent = 'Share sheet opened.';
+                return;
+            } catch (e) {
+                if (e.name === 'AbortError') return;
+            }
+        }
+        if (emails.length) {
+            window.location.href = 'mailto:' + encodeURIComponent(emails.join(',')) +
+                '?subject=' + encodeURIComponent('Substitute Timetable - ' + d.date) +
+                '&body=' + encodeURIComponent(textMessage);
+            statusBox.textContent = 'Email client opened with timetable details.';
+        } else if (navigator.clipboard?.writeText) {
+            await navigator.clipboard.writeText(textMessage);
+            statusBox.textContent = 'Timetable copied to clipboard!';
+        }
+    });
+
+    document.getElementById('timetableDate').addEventListener('change', e => {
+        const date = new Date(e.target.value + 'T12:00:00');
+        if (!isNaN(date)) {
+            document.getElementById('dayName').value = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][date.getDay()];
+        }
+    });
+
+    loadSchoolProfile();
+    addPeriod();
+    document.getElementById('timetableDate').dispatchEvent(new Event('change'));
+    renderSavedEntries();
+})();
+</script>

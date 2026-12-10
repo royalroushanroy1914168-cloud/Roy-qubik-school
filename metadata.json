@@ -1,0 +1,6 @@
+{
+  "name": "Apex Academy School Portal",
+  "description": "Comprehensive multi-role School Management, Admissions, Academic Timetable, Fee Ledger, and Online Examination Portal.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}Student Panel - {{ site.school_name }}{% endblock %}
+{% block content %}
+<div class="portal-card p-4">
+    <div class="d-flex justify-content-between flex-wrap align-items-center mb-3">
+        <div>
+            <h4 class="fw-bold text-navy mb-0">{{ student.full_name }}</h4>
+            <div class="small text-muted">Admission No: <strong>{{ student.admission_no }}</strong> | Class: <strong>{{ student.class_name }}</strong> | Roll: {{ student.roll_no }} | Status: <span class="badge bg-{{ 'success' if student.status == 'active' else 'secondary' }}">{{ student.status }}</span></div>
+        </div>
+        <div class="text-end">
+            <span class="badge bg-primary fs-6">Attendance: {{ att_pct }}%</span>
+        </div>
+    </div>
+
+    <h6 class="fw-bold text-navy">Available Online Examinations</h6>
+    <div class="table-responsive mb-4">
+        <table class="table table-sm table-bordered small">
+            <thead class="table-light"><tr><th>Exam</th><th>Subject</th><th>Duration</th><th>Total Marks</th><th>Action</th></tr></thead>
+            <tbody>
+                {% for ex in exams %}
+                    <tr>
+                        <td>{{ ex.exam_name }}</td>
+                        <td>{{ ex.subject_name }}</td>
+                        <td>{{ ex.duration_mins }} mins</td>
+                        <td>{{ ex.total_marks }}</td>
+                        <td>
+                            {% if ex.is_submitted %}
+                                <span class="badge bg-secondary">Submitted</span>
+                            {% else %}
+                                <a href="{{ url_for('take_online_exam', exam_id=ex.id) }}" class="btn btn-xs btn-orange py-0 px-2">Start Exam</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="5" class="text-muted">No active exams right now.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <h6 class="fw-bold text-navy">Published Results</h6>
+    <div class="table-responsive mb-4">
+        <table class="table table-sm table-bordered small">
+            <thead class="table-light"><tr><th>Exam</th><th>Subject</th><th>Score</th><th>%</th><th>Grade</th><th>Result</th><th>Sheet</th></tr></thead>
+            <tbody>
+                {% for pr in published_results %}
+                    <tr>
+                        <td>{{ pr.exam_name }}</td>
+                        <td>{{ pr.subject_name }}</td>
+                        <td>{{ pr.total_score }}/{{ pr.total_marks }}</td>
+                        <td>{{ pr.percentage }}%</td>
+                        <td><strong>{{ pr.grade }}</strong></td>
+                        <td><span class="badge bg-{{ 'success' if pr.pass_status == 'PASS' else 'danger' }}">{{ pr.pass_status }}</span></td>
+                        <td><a href="{{ url_for('student_result_sheet', attempt_id=pr.id) }}" class="btn btn-xs btn-outline-primary py-0 px-2">View / PDF</a></td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="7" class="text-muted">No published results yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-6">
+            <h6 class="fw-bold text-navy">Homework</h6>
+            {% for hw in homeworks %}
+                <div class="border rounded p-2 mb-2 small bg-light">
+                    <div class="fw-bold">{{ hw.title }} <span class="text-muted">(Due: {{ hw.due_date }})</span></div>
+                    <div class="mb-2">{{ hw.description }}</div>
+                    <form method="POST" class="d-flex gap-1">
+                        <input type="hidden" name="action" value="submit_homework">
+                        <input type="hidden" name="homework_id" value="{{ hw.id }}">
+                        <input type="text" name="answer_text" class="form-control form-control-sm" placeholder="Write submission..." required>
+                        <button class="btn btn-xs btn-navy px-2">Submit</button>
+                    </form>
+                </div>
+            {% else %}
+                <p class="text-muted small">No homework assigned.</p>
+            {% endfor %}
+        </div>
+        <div class="col-md-6">
+            <h6 class="fw-bold text-navy">Study Materials</h6>
+            {% for m in materials %}
+                <div class="border rounded p-2 mb-2 small bg-light">
+                    <div class="fw-bold">{{ m.title }}</div>
+                    <div>{{ m.resource_link_or_note }}</div>
+                </div>
+            {% else %}
+                <p class="text-muted small">No study materials uploaded.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <h6 class="fw-bold text-navy">Fee Details & Receipts</h6>
+    <div class="table-responsive">
+        <table class="table table-sm table-bordered small">
+            <thead class="table-light"><tr><th>Particular</th><th>Amount</th><th>Paid</th><th>Status</th><th>Receipt</th><th>Action</th></tr></thead>
+            <tbody>
+                {% for f in fees %}
+                    <tr>
+                        <td>{{ f.title }}</td>
+                        <td>₹{{ f.amount }}</td>
+                        <td>₹{{ f.paid_amount }}</td>
+                        <td><span class="badge bg-{{ 'success' if f.status == 'Paid' else 'warning text-dark' }}">{{ f.status }}</span></td>
+                        <td>{{ f.receipt_no or '-' }}</td>
+                        <td>
+                            {% if f.status != 'Paid' %}
+                                <form method="POST" class="d-inline">
+                                    <input type="hidden" name="action" value="pay_fee">
+                                    <input type="hidden" name="fee_id" value="{{ f.id }}">
+                                    <button class="btn btn-xs btn-success py-0 px-2">Pay Now</button>
+                                </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

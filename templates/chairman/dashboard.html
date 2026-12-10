@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Chairman Panel - {{ site.school_name }}{% endblock %}
+{% block content %}
+<div class="portal-card p-4">
+    <h4 class="fw-bold text-navy mb-3"><i class="fa-solid fa-landmark me-2 text-warning"></i>Chairman Governance & Oversight Panel</h4>
+    <div class="row g-2 text-center mb-4">
+        <div class="col-6 col-md-3"><div class="border rounded p-2 bg-light"><div class="fw-bold fs-5 text-navy">{{ kpis.students }}</div><div class="small text-muted">Total Students</div></div></div>
+        <div class="col-6 col-md-3"><div class="border rounded p-2 bg-light"><div class="fw-bold fs-5 text-navy">{{ kpis.staff }}</div><div class="small text-muted">Total Staff</div></div></div>
+        <div class="col-6 col-md-3"><div class="border rounded p-2 bg-light"><div class="fw-bold fs-5 text-success">₹{{ "{:,.0f}".format(kpis.fees) }}</div><div class="small text-muted">Fee Collection</div></div></div>
+        <div class="col-6 col-md-3"><div class="border rounded p-2 bg-light"><div class="fw-bold fs-5 text-primary">{{ kpis.attendance }}%</div><div class="small text-muted">Attendance</div></div></div>
+    </div>
+
+    <h6 class="fw-bold text-navy">Publish Management Announcement</h6>
+    <form method="POST" class="row g-2 border rounded p-3 bg-light mb-4">
+        <input type="hidden" name="action" value="post_announcement">
+        <div class="col-md-4"><input type="text" name="title" class="form-control form-control-sm" placeholder="Announcement Title" required></div>
+        <div class="col-md-6"><input type="text" name="content" class="form-control form-control-sm" placeholder="Message details" required></div>
+        <div class="col-md-2"><button type="submit" class="btn btn-sm btn-navy w-100">Publish</button></div>
+    </form>
+
+    <h6 class="fw-bold text-navy">Complaints & Escalations</h6>
+    <div class="table-responsive mb-4">
+        <table class="table table-sm table-bordered small">
+            <thead class="table-light"><tr><th>ID</th><th>Subject</th><th>Description</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody>
+                {% for c in complaints %}
+                    <tr>
+                        <td>#{{ c.id }}</td>
+                        <td>{{ c.subject }}</td>
+                        <td>{{ c.description }}</td>
+                        <td><span class="badge bg-info text-dark">{{ c.status }}</span></td>
+                        <td>
+                            <form method="POST" class="d-flex gap-1">
+                                <input type="hidden" name="action" value="update_complaint">
+                                <input type="hidden" name="complaint_id" value="{{ c.id }}">
+                                <select name="status" class="form-select form-select-sm">
+                                    <option value="Forwarded to Principal">Forward to Principal</option>
+                                    <option value="Resolved">Resolved</option>
+                                    <option value="Closed">Close</option>
+                                </select>
+                                <input type="text" name="remarks" class="form-control form-control-sm" placeholder="Remarks" value="{{ c.remarks }}">
+                                <button class="btn btn-sm btn-outline-primary">Save</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <h6 class="fw-bold text-navy">Examination Status Summary</h6>
+    <div class="table-responsive">
+        <table class="table table-sm table-bordered small">
+            <thead class="table-light"><tr><th>Exam</th><th>Class</th><th>Subject</th><th>Date</th><th>Status</th></tr></thead>
+            <tbody>
+                {% for ex in exams %}
+                    <tr><td>{{ ex.exam_name }}</td><td>{{ ex.class_name }}</td><td>{{ ex.subject_name }}</td><td>{{ ex.exam_date }}</td><td>{{ ex.status }}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

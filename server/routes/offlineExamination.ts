@@ -1,0 +1,76 @@
+import express from 'express';
+import { db } from '../db.ts';
+import { requireAuth, requireRole, type AuthenticatedRequest } from '../auth.ts';
+
+const router = express.Router();
+const base = '/exam-controller/offline-examinations';
+// Scope authentication to this module, not other /api routes.
+router.use(base, requireAuth, requireRole('exam_controller'));
+type Row = Record<string, any>;
+class Invalid extends Error { constructor(message: string, public status = 400) { super(message); } }
+function check(value: unknown, message: string, status = 400): asserts value { if (!value) throw new Invalid(message, status); }
+function endpoint(fn: (req: AuthenticatedRequest, res: express.Response) => void): express.RequestHandler {
+  return (req, res, next) => { try { fn(req as AuthenticatedRequest, res); } catch (e) { if (e instanceof Invalid) res.status(e.status).json({error:e.message}); else next(e); } };
+}
+function transaction<T>(fn: () => T): T { db.exec('BEGIN IMMEDIATE'); try { const r=fn(); db.exec('COMMIT'); return r; } catch(e) { db.exec('ROLLBACK'); throw e; } }
+function id(v: unknown) { const n=Number(v); check(Number.isSafeInteger(n)&&n>0,'Invalid ID.'); return n; }
+function date(v: string) { const d=new Date(v+'T00:00:00Z'); return /^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===v; }
+function activeSession() { const rows=db.prepare("SELECT * FROM academic_sessions WHERE status='Active'").all() as Row[]; check(rows.length===1,'Exactly one active academic session is required.',409); return rows[0]; }
+function exam(req: AuthenticatedRequest) { const r=db.prepare('SELECT e.*, a.session_name AS session_year,a.status AS session_status FROM offline_examinations e JOIN academic_sessions a ON a.id=e.session_id WHERE e.id=?').get(id(req.params.id)) as Row|undefined; check(r,'Examination not found.',404); return r; }
+function writable(e: Row) { check(e.session_status==='Active'&&!['Closed','Archived'].includes(e.status),'Examination is read-only.',409); }
+function used(e: Row) { return ['offline_marks_submissions','offline_theory_marks','offline_practical_marks','offline_exam_results','exam_admit_cards','exam_marksheets','student_promotion_records'].some(t=>Boolean(db.prepare(`SELECT 1 FROM ${t} WHERE exam_id=? LIMIT 1`).get(e.id))); }
+function draft(e: Row) { writable(e); check(e.status==='Draft'&&!e.schedule_published&&!used(e),'Only unused drafts can be changed.',409); }
+function audit(req: AuthenticatedRequest, examId: number|null, action:string, before:unknown={}, after:unknown={}) { db.prepare('INSERT INTO exam_audit_logs(exam_id,actor_user_id,action,entity_type,before_json,after_json) VALUES(?,?,?,\'examination\',?,?)').run(examId,req.authUser!.userId,action,JSON.stringify(before),JSON.stringify(after)); }
+function metadata(b: Row) {
+ const name=String(b.exam_name??'').trim(), start=String(b.start_date??''), end=String(b.end_date??'');
+ const optional=['admit_card_date','theory_deadline','practical_deadline','result_date'].map(k=>String(b[k]??''));
+ const [admit,theory,practical,result]=optional;
+ check(name.length>0&&name.length<=200&&date(start)&&date(end)&&start<=end&&optional.every(d=>!d||date(d)),'Invalid examination name or dates.');
+ check((!admit||admit<=start)&&[theory,practical,result].every(d=>!d||d>=end)&&[theory,practical].every(d=>!d||!result||d<=result),'Invalid issue date or deadlines.');
+ const instructions=String(b.instructions??''); check(instructions.length<=20000,'Instructions too long.');
+ return [name,start,end,admit,theory,practical,result,instructions] as const;
+}
+function subjects(e: Row) { return db.prepare(`SELECT s.*,c.class_name,c.section_name,CASE WHEN s.locked=1 OR e.status!='Draft' OR e.schedule_published=1 THEN 1 ELSE 0 END AS locked FROM offline_exam_subjects s JOIN offline_exam_classes c ON c.exam_id=s.exam_id AND c.class_id=s.class_id JOIN offline_examinations e ON e.id=s.exam_id WHERE s.exam_id=? ORDER BY c.class_id,s.subject_name`).all(e.id); }
+function complete(e: Row) {
+ const ss=subjects(e) as Row[]; check(ss.length&&ss.every(s=>s.theory_max+s.practical_max>0),'Configure marks for every subject.',409);
+ check(!db.prepare('SELECT 1 FROM offline_exam_classes c WHERE c.exam_id=? AND NOT EXISTS(SELECT 1 FROM offline_exam_subjects s WHERE s.exam_id=c.exam_id AND s.class_id=c.class_id)').get(e.id),'Every class must have subjects.',409);
+}
+router.get(base+'/options',endpoint((_req,res)=>{const a=activeSession();res.json({classes:db.prepare('SELECT * FROM classes ORDER BY sort_order,section_name').all(),session_year:a.session_name});}));
+router.get(base,endpoint((_req,res)=>{
+ const rows=db.prepare(`SELECT e.*,a.session_name AS session_year,(SELECT COUNT(*) FROM offline_exam_classes WHERE exam_id=e.id) AS class_count,(SELECT COUNT(*) FROM offline_exam_students WHERE exam_id=e.id) AS registered_students,(SELECT COUNT(*) FROM offline_exam_results WHERE exam_id=e.id AND published=1) AS published_results FROM offline_examinations e JOIN academic_sessions a ON a.id=e.session_id ORDER BY e.id DESC`).all() as Row[];
+ res.json({examinations:rows.map(e=>({...e,can_delete:e.status==='Draft'&&!e.schedule_published&&!used(e),...Object.fromEntries(['theory','practical'].map(c=>['pending_'+c,(db.prepare(`SELECT COUNT(*) AS n FROM offline_exam_subjects s WHERE s.exam_id=? AND s.${c}_max>0 AND NOT EXISTS(SELECT 1 FROM offline_marks_submissions m WHERE m.exam_id=s.exam_id AND m.class_id=s.class_id AND m.subject_id=s.subject_id AND m.component=? AND m.status IN ('approved','locked'))`).get(e.id,c) as Row).n]))}))});
+}));
+router.post(base,endpoint((req,res)=>{
+ const b=req.body??{}, a=activeSession(), values=metadata(b); check(b.session===a.session_name,'Select the active session.');
+ const kind=String(b.exam_type??'').trim(), annual=b.annual_promotion===true||b.annual_promotion===1;
+ check(kind.length>0&&kind.length<=100&&(!annual||kind==='Annual Examination'),'Invalid examination type.');
+ check(Array.isArray(b.class_ids)&&b.class_ids.length>0,'Select classes.'); const ids=[...new Set<number>(b.class_ids.map(id))];
+ const newId=transaction(()=>{
+ check(!db.prepare("SELECT 1 FROM session_transition_logs WHERE status='Open'").get(),'Session transition is open.',409);
+ check(!db.prepare('SELECT 1 FROM offline_examinations WHERE session_id=? AND exam_name=?').get(a.id,values[0]),'Examination name already exists.',409);
+ if(annual) check(!db.prepare('SELECT 1 FROM offline_examinations WHERE session_id=? AND annual_promotion=1').get(a.id),'Annual promotion examination already exists.',409);
+ const eid=Number(db.prepare('INSERT INTO offline_examinations(session_id,exam_type,annual_promotion,created_by,exam_name,start_date,end_date,admit_card_date,theory_deadline,practical_deadline,result_date,instructions) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)').run(a.id,kind,Number(annual),req.authUser!.userId,...values).lastInsertRowid);
+ for(const cid of ids){const c=db.prepare('SELECT * FROM classes WHERE id=?').get(cid) as Row|undefined;check(c,'Invalid class.');
+ db.prepare('INSERT INTO offline_exam_classes(exam_id,class_id,class_name,section_name) VALUES(?,?,?,?)').run(eid,cid,c.class_name,c.section_name);
+ db.prepare('INSERT INTO offline_exam_subjects(exam_id,class_id,subject_id,subject_name,subject_code) SELECT ?,class_id,id,subject_name,subject_code FROM subjects WHERE class_id=?').run(eid,cid);
+ db.prepare(`INSERT INTO offline_exam_students(exam_id,student_id,class_id,admission_no,full_name,father_name,mother_name,class_name,section_name,roll_no,dob,gender,photo_path) SELECT ?,s.id,s.class_id,s.admission_no,s.full_name,COALESCE((SELECT father_name FROM admission_applications WHERE admission_no=s.admission_no ORDER BY id DESC LIMIT 1),''),COALESCE((SELECT mother_name FROM admission_applications WHERE admission_no=s.admission_no ORDER BY id DESC LIMIT 1),''),?,s.section_name,COALESCE(s.roll_no,''),COALESCE(s.dob,''),COALESCE(s.gender,''),COALESCE(s.photo_path,'') FROM students s WHERE s.class_id=? AND s.status='Active'`).run(eid,c.class_name,cid);
+ } audit(req,eid,'create',{},b);return eid;
+ });res.status(201).json({id:newId,message:'Examination draft created.'});
+}));
+router.put(base+'/:id',endpoint((req,res)=>{const e=exam(req),b=req.body??{};transaction(()=>{if(b.status==='Archived'&&e.status==='Closed'){db.prepare("UPDATE offline_examinations SET status='Archived',updated_at=CURRENT_TIMESTAMP WHERE id=?").run(e.id);audit(req,e.id,'archive',e,b);return;}writable(e);if(b.status!==undefined){const next=String(b.status);if(next==='Published'){draft(e);complete(e);db.prepare("UPDATE offline_examinations SET status='Published',schedule_published=1 WHERE id=?").run(e.id);}else if(next==='Closed'){check(['Published','Active'].includes(e.status),'Invalid status transition.',409);check(!db.prepare("SELECT 1 FROM offline_exam_students s WHERE s.exam_id=? AND s.eligibility='Eligible' AND NOT EXISTS(SELECT 1 FROM offline_exam_results r WHERE r.exam_id=s.exam_id AND r.student_id=s.student_id AND r.published=1)").get(e.id),'Publish all eligible student results before closing.',409);db.prepare("UPDATE offline_examinations SET status='Closed' WHERE id=?").run(e.id);}else throw new Invalid('Invalid status transition.',409);}else{draft(e);const v=metadata({...e,...b});check(!db.prepare('SELECT 1 FROM offline_exam_schedules WHERE exam_id=? AND exam_date<>\'\' AND (exam_date<? OR exam_date>?)').get(e.id,v[1],v[2]),'Existing schedule falls outside new dates.',409);db.prepare('UPDATE offline_examinations SET exam_name=?,start_date=?,end_date=?,admit_card_date=?,theory_deadline=?,practical_deadline=?,result_date=?,instructions=? WHERE id=?').run(...v,e.id);}db.prepare('UPDATE offline_examinations SET updated_at=CURRENT_TIMESTAMP WHERE id=?').run(e.id);audit(req,e.id,'update',e,b);});res.json({message:'Examination updated.'});}));
+router.delete(base+'/:id',endpoint((req,res)=>{const e=exam(req);transaction(()=>{draft(e);check(!['exam_pdf_settings','exam_grade_schemes','exam_division_schemes','exam_admit_card_settings'].some(t=>db.prepare(`SELECT 1 FROM ${t} WHERE exam_id=?`).get(e.id)),'Draft has saved settings.',409);audit(req,e.id,'delete',e);db.prepare('DELETE FROM offline_examinations WHERE id=?').run(e.id);});res.json({message:'Unused draft deleted.'});}));
+router.get(base+'/:id/subjects',endpoint((req,res)=>res.json({subjects:subjects(exam(req))})));
+router.put(base+'/:id/subjects',endpoint((req,res)=>{const e=exam(req);draft(e);const rows=req.body?.subjects;check(Array.isArray(rows)&&rows.length,'Provide subject marks.');transaction(()=>{for(const s of rows){const cid=id(s.class_id),sid=id(s.subject_id),v=['theory_max','theory_pass','practical_max','practical_pass'].map(k=>s[k]);check(v.every(n=>Number.isInteger(n)&&n>=0&&n<=1000)&&v[1]<=v[0]&&v[3]<=v[2]&&v[0]+v[2]>0,'Invalid maximum or passing marks.');check(!db.prepare('SELECT 1 FROM offline_exam_schedules WHERE exam_id=? AND class_id=? AND subject_id=?').get(e.id,cid,sid),'Remove existing subject schedule before changing marks.',409);check(Number(db.prepare('UPDATE offline_exam_subjects SET theory_max=?,theory_pass=?,practical_max=?,practical_pass=? WHERE exam_id=? AND class_id=? AND subject_id=? AND locked=0').run(...v,e.id,cid,sid).changes)===1,'Subject missing or locked.',409);}audit(req,e.id,'configure_marks',{},rows);});res.json({message:'Marks configuration saved.',subjects:subjects(e)});}));
+router.get(base+'/:id/schedule',endpoint((req,res)=>{const e=exam(req);res.json({exam_name:e.exam_name,session_year:e.session_year,start_date:e.start_date,end_date:e.end_date,status:e.schedule_published?'Published':e.status,locked:used(e)||e.session_status!=='Active'||['Closed','Archived'].includes(e.status),schedule:db.prepare('SELECT * FROM offline_exam_schedules WHERE exam_id=? ORDER BY exam_date,start_time,class_id').all(e.id)});}));
+function saveSchedule(req: AuthenticatedRequest,res:express.Response,edit:boolean){const e=exam(req);draft(e);const b=req.body??{},cid=id(b.class_id),sid=id(b.subject_id),component=String(b.component),day=String(b.exam_date??'').trim(),start=String(b.start_time??'').trim(),end=String(b.end_time??'').trim(),report=String(b.reporting_time??'').trim(),room=String(b.room??''),rid=edit?id(req.params.entryId):0;const time=(v:string)=>/^([01]\d|2[0-3]):[0-5]\d$/.test(v);check(['theory','practical'].includes(component),'Invalid examination component.');
+ check(component!=='theory'||Boolean(day),'Examination date is required for theory.');
+ check(!day||(date(day)&&day>=e.start_date&&day<=e.end_date),'Invalid examination date.');
+ check((!start||time(start))&&(!end||time(end))&&(!report||time(report)),'Invalid examination time.');
+ check(!start||!end||start<end,'End time must be after start time.');
+ check(!report||!start||report<=start,'Invalid reporting time.');const s=db.prepare('SELECT * FROM offline_exam_subjects WHERE exam_id=? AND class_id=? AND subject_id=?').get(e.id,cid,sid) as Row|undefined;check(s&&s[component+'_max']>0,'Component not configured.');transaction(()=>{check(!db.prepare('SELECT 1 FROM offline_exam_schedules WHERE exam_id=? AND class_id=? AND id!=? AND subject_id=? AND component=?').get(e.id,cid,rid,sid,component),'Duplicate subject component.',409);const v=[cid,sid,component,day,start,end,report,room,s[component+'_max'],s[component+'_pass']];if(edit)check(Number(db.prepare('UPDATE offline_exam_schedules SET class_id=?,subject_id=?,component=?,exam_date=?,start_time=?,end_time=?,reporting_time=?,room=?,max_marks=?,passing_marks=? WHERE exam_id=? AND id=?').run(...v,e.id,rid).changes)===1,'Schedule not found.',404);else db.prepare('INSERT INTO offline_exam_schedules(class_id,subject_id,component,exam_date,start_time,end_time,reporting_time,room,max_marks,passing_marks,exam_id) VALUES(?,?,?,?,?,?,?,?,?,?,?)').run(...v,e.id);audit(req,e.id,'save_schedule',{},b);});res.json({message:'Schedule saved.'});}
+router.post(base+'/:id/schedule',endpoint((req,res)=>saveSchedule(req,res,false)));
+router.put(base+'/:id/schedule/:entryId',endpoint((req,res)=>saveSchedule(req,res,true)));
+router.delete(base+'/:id/schedule/:entryId',endpoint((req,res)=>{const e=exam(req);draft(e);transaction(()=>{check(Number(db.prepare('DELETE FROM offline_exam_schedules WHERE exam_id=? AND id=?').run(e.id,id(req.params.entryId)).changes)===1,'Schedule not found.',404);audit(req,e.id,'delete_schedule',{},req.params);});res.json({message:'Schedule removed.'});}));
+router.post(base+'/:id/schedule/publish',endpoint((req,res)=>{const e=exam(req);draft(e);transaction(()=>{complete(e);db.prepare("UPDATE offline_examinations SET schedule_published=1,status='Published' WHERE id=?").run(e.id);audit(req,e.id,'publish_schedule');});res.json({message:'Schedule and examination published.'});}));
+router.post(base+'/:id/schedule/unpublish',endpoint((req,res)=>{const e=exam(req);writable(e);check(e.status==='Published'&&!used(e),'Cannot unpublish after marks or documents exist.',409);transaction(()=>{db.prepare("UPDATE offline_examinations SET schedule_published=0,status='Draft' WHERE id=?").run(e.id);audit(req,e.id,'unpublish_schedule');});res.json({message:'Schedule returned to draft.'});}));
+export default router;

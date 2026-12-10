@@ -1,0 +1,60 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-body: 'DM Sans', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    --exam-navy: #1b365d;
+    --exam-gold: #b88a35;
+  }
+  body { font-family: var(--font-body); background-color: #f8fafc; color: #0f172a; -webkit-font-smoothing: antialiased; }
+  h1, h2, h3, h4, h5, h6 { font-family: var(--font-display); }
+  .tabular-nums { font-variant-numeric: tabular-nums; }
+  .font-mono-code { font-family: var(--font-mono); }
+}
+
+/* Examination document utilities: opt in using these classes. */
+.exam-document { box-sizing: border-box; width: 210mm; max-width: 100%; margin: 1rem auto; padding: 10mm; background: white; color: #17233a; border: 2px solid var(--exam-navy); box-shadow: inset 0 0 0 3px white, inset 0 0 0 5px var(--exam-gold); overflow-wrap: anywhere; }
+.exam-document.exam-landscape { width: 297mm; }
+.exam-document.exam-a3 { width: 420mm; }
+.exam-document-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: center; border-bottom: 2px solid var(--exam-gold); padding-bottom: 10px; }
+.exam-document-header img { width: 65px; height: 65px; object-fit: contain; }
+.exam-document-title { background: var(--exam-navy); color: white; text-align: center; font-weight: 700; padding: 8px; margin: 12px 0; }
+.exam-gold-band { background: #f5e8c8; color: #563b0d; padding: 5px; text-align: center; }
+.exam-student-details { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)) auto; gap: 10px; padding: 10px; border: 1px solid #cbd5e1; font-size: 12px; }
+.exam-student-photo { width: 75px; height: 95px; object-fit: cover; border: 1px solid #cbd5e1; }
+.exam-table-scroll { max-width: 100%; overflow-x: auto; }
+.exam-table { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+.exam-table th, .exam-table td { border: 1px solid #94a3b8; padding: 5px; vertical-align: middle; }
+.exam-table th { background: var(--exam-navy); color: white; }
+.exam-table tbody tr:nth-child(even) { background: #f8fafc; }
+.exam-summary { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; margin-top: 12px; }
+.exam-signatures { display: flex; justify-content: space-between; align-items: end; gap: 12px; margin-top: 24px; text-align: center; font-size: 11px; }
+.exam-signatures img { display: block; width: 100px; height: 48px; object-fit: contain; margin: 0 auto 4px; }
+.exam-seal { width: 80px; height: 80px; object-fit: contain; }
+.print-only { display: none; }
+@media screen and (max-width: 640px) {
+  .exam-document { padding: 12px; }
+  .exam-student-details, .exam-summary { grid-template-columns: 1fr; }
+  .exam-document-header { flex-wrap: wrap; justify-content: center; }
+  .exam-signatures { flex-wrap: wrap; }
+}
+@page examPortrait { size: A4 portrait; margin: 10mm; }
+@page examLandscape { size: A4 landscape; margin: 10mm; }
+@page examA3 { size: A3 landscape; margin: 10mm; }
+@media print {
+  .no-print { display: none !important; }
+  .print-only { display: block !important; }
+  body { background: #ffffff !important; }
+  .print-container { box-shadow: none !important; border: 1px solid #cbd5e1 !important; margin: 0 !important; padding: 12px !important; }
+  .exam-document { page: examPortrait; width: 100%; max-width: none; margin: 0; padding: 6mm; box-shadow: none; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .exam-document.exam-landscape { page: examLandscape; width: 100%; }
+  .exam-document.exam-a3 { page: examA3; width: 100%; }
+  .exam-table-scroll { overflow: visible !important; }
+  .exam-table { font-size: 9pt; }
+  .exam-table thead { display: table-header-group; }
+  .exam-table tr, .exam-student-details, .exam-signatures, .exam-document-header { break-inside: avoid; }
+  .exam-document + .exam-document, .exam-page-break { break-before: page; }
+  .exam-document img { max-width: 100%; }
+}

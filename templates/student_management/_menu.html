@@ -1,0 +1,40 @@
+<div class="card shadow-sm border-0 mb-3 d-print-none" id="studentMgmtButtonBar">
+    <div class="card-header bg-white py-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <span class="fw-bold text-primary">
+            <i class="fa-solid fa-user-graduate me-1"></i> Student Management
+        </span>
+        <button type="button" class="btn btn-sm btn-dark" onclick="printClassWiseStudentFee()">
+            <i class="fa-solid fa-print me-1"></i> Print Student Data + Fee (Class-wise)
+        </button>
+    </div>
+    <div class="card-body py-2 d-flex flex-wrap gap-2">
+        <a href="{{ url_for('student_management_page', section='view_all') }}"
+           class="btn btn-sm {% if active_sm_section == 'view_all' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+            View All Students
+        </a>
+        <a href="{{ url_for('student_management_page', section='edit_details') }}"
+           class="btn btn-sm {% if active_sm_section == 'edit_details' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+            Edit Student Details
+        </a>
+        <a href="{{ url_for('student_management_page', section='transfer') }}"
+           class="btn btn-sm {% if active_sm_section == 'transfer' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+            Transfer Student
+        </a>
+        <a href="{{ url_for('student_management_page', section='id_card') }}"
+           class="btn btn-sm {% if active_sm_section == 'id_card' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+            Student ID Card Generation
+        </a>
+        <a href="{{ url_for('student_management_page', section='attendance') }}"
+           class="btn btn-sm {% if active_sm_section == 'attendance' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+            Student Attendance
+        </a>
+        <a href="{{ url_for('student_management_page', section='discipline') }}"
+           class="btn btn-sm {% if active_sm_section == 'discipline' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+            Student Discipline Records
+        </a>
+        <a href="{{ url_for('student_management_page', section='promotion') }}"
+           class="btn btn-sm {% if active_sm_section == 'promotion' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+            Session Promotion &amp; Reset
+        </a>
+    </div>
+</div>

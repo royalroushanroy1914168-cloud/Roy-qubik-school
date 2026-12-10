@@ -1,0 +1,37 @@
+import React, { useEffect, useState } from 'react';
+import { apiRequest } from '../../lib/api';
+
+type Props = { showToast: (type: 'success' | 'error', text: string) => void };
+const kinds = ['exam_controller', 'principal', 'school_seal'] as const;
+type Kind = typeof kinds[number];
+type Asset = { kind: Kind; preview_url: string; updated_at: string; updated_by: string; version: number };
+type History = { kind: Kind; action: string; reason: string; updated_at: string; updated_by: string; version: number };
+const labels: Record<Kind,string> = { exam_controller: 'Exam Controller signature', principal: 'Principal signature', school_seal: 'Official school seal' };
+const endpoint = '/api/exam-controller/signature-assets';
+
+export function SignatureManagement({showToast}: Props) {
+  const [assets,setAssets] = useState<Asset[]>([]);
+  const [history,setHistory] = useState<History[]>([]);
+  const [kind,setKind] = useState<Kind>('exam_controller');
+  const [file,setFile] = useState<File|null>(null);
+  const [preview,setPreview] = useState('');
+  const [reason,setReason] = useState('');
+  const [authorized,setAuthorized] = useState(false);
+  const [busy,setBusy] = useState(false);
+  const [ready,setReady] = useState(false);
+  const [error,setError] = useState('');
+  const [reload,setReload] = useState(0);
+  useEffect(()=>{let active=true;setReady(false);setError('');apiRequest<{assets:Asset[];history:History[]}>(endpoint).then(r=>{if(active){setAssets(r.assets);setHistory(r.history);setReady(true);}}).catch(e=>{if(active)setError((e as Error).message);});return()=>{active=false;};},[reload]);
+  useEffect(()=>{if(!file){setPreview('');return;}const url=URL.createObjectURL(file);setPreview(url);return()=>URL.revokeObjectURL(url);},[file]);
+  function reset(){setFile(null);setReason('');setAuthorized(false);}
+  function choose(next?:File){setFile(null);if(!next)return;if(!['image/png','image/jpeg'].includes(next.type)||next.size===0||next.size>2*1024*1024){showToast('error','Choose a nonempty PNG or JPEG image up to 2 MB.');return;}setFile(next);}
+  async function save(e:React.FormEvent){e.preventDefault();if(busy||!ready)return;if(!file||!authorized||!reason.trim()){showToast('error','Select an image, confirm authorization and enter a reason.');return;}if(!window.confirm(`Save ${labels[kind]} for future official documents?`))return;setBusy(true);try{const body=new FormData();body.append('image',file);body.append('reason',reason.trim());body.append('authorized','true');const r=await apiRequest<{message:string}>(`${endpoint}/${kind}`,{method:'PUT',body});reset();setReload(x=>x+1);showToast('success',r.message);}catch(e){showToast('error',(e as Error).message);}finally{setBusy(false);}}
+  async function remove(){if(busy||!ready||!assets.some(a=>a.kind===kind))return;if(!authorized||!reason.trim()){showToast('error','Confirm authorization and provide a removal reason.');return;}if(!window.confirm(`Deactivate ${labels[kind]} for future documents? Previously issued versions must be preserved.`))return;setBusy(true);try{const r=await apiRequest<{message:string}>(`${endpoint}/${kind}/deactivate`,{method:'POST',body:JSON.stringify({reason:reason.trim(),authorized:true})});reset();setReload(x=>x+1);showToast('success',r.message);}catch(e){showToast('error',(e as Error).message);}finally{setBusy(false);}}
+  return <section className="space-y-4 no-print"><header className="rounded-xl bg-[#382619] p-5 text-white"><h2 className="text-xl font-bold">Signature &amp; School Seal Management</h2><p className="text-sm text-amber-200">Authorized examination document assets</p></header>
+  {error&&<div role="alert" className="rounded border border-red-200 p-3 text-red-700">{error} <button onClick={()=>setReload(x=>x+1)} className="underline">Retry</button></div>}{!ready&&!error&&<p>Loading signature settings…</p>}
+  {ready&&<><div className="grid gap-3 md:grid-cols-3">{kinds.map(k=>{const a=assets.find(x=>x.kind===k);return <article key={k} className="rounded-xl border bg-white p-4"><h3 className="font-bold">{labels[k]}</h3><div className="my-3 flex h-28 items-center justify-center rounded border border-dashed bg-slate-50">{a?.preview_url?<img src={a.preview_url} alt={labels[k]} className="max-h-24 max-w-full object-contain"/>:<span className="text-sm text-slate-500">Not configured</span>}</div><p className="text-sm">{a?`Active · Version ${a.version}`:'Not configured'}</p>{a&&<p className="text-xs text-slate-500">Updated: {a.updated_at} by {a.updated_by}</p>}<button disabled={busy} className="mt-3 rounded border px-3 py-2 text-sm" onClick={()=>{setKind(k);reset();}}>Manage asset</button></article>;})}</div>
+  <form onSubmit={save} className="rounded-xl border bg-white p-5"><fieldset disabled={busy} className="space-y-4"><h3 className="font-bold">Upload or replace asset</h3><label className="block text-sm">Asset<select className="mt-1 block w-full rounded border p-2" value={kind} onChange={e=>{setKind(e.target.value as Kind);reset();}}>{kinds.map(k=><option key={k} value={k}>{labels[k]}</option>)}</select></label><label className="block text-sm">PNG or JPEG (maximum 2 MB)<input className="mt-2 block w-full" type="file" accept="image/png,image/jpeg" onChange={e=>{choose(e.target.files?.[0]);e.target.value='';}}/></label>{preview&&<div className="rounded border p-3"><p className="text-xs font-semibold">Unsaved image preview</p><img src={preview} alt="Selected asset preview" className="mx-auto max-h-32 max-w-full object-contain"/></div>}<label className="block text-sm">Reason for change<textarea required maxLength={1000} rows={3} className="mt-1 w-full rounded border p-2" value={reason} onChange={e=>setReason(e.target.value)}/></label><label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={authorized} onChange={e=>setAuthorized(e.target.checked)}/>I confirm that I have permission from the relevant signatory or school authority to use this asset.</label><div className="flex flex-wrap gap-2"><button type="submit" disabled={!file||!authorized||!reason.trim()} className="rounded bg-[#382619] px-4 py-2 text-white disabled:opacity-50">{busy?'Saving…':'Save authorized asset'}</button><button type="button" onClick={reset} className="rounded border px-4 py-2">Cancel changes</button><button type="button" disabled={!assets.some(a=>a.kind===kind)||!authorized||!reason.trim()} onClick={remove} className="rounded border border-red-300 px-4 py-2 text-red-700 disabled:opacity-50">Deactivate asset</button></div></fieldset><p className="mt-4 text-xs text-slate-600">Changes apply to future documents. Previously issued documents must retain their original asset versions. Official signatures must not be exposed in unpublished student documents.</p></form>
+  <div className="rounded-xl border bg-white p-4"><h3 className="mb-3 font-bold">Asset change history</h3><div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead className="bg-slate-100"><tr>{['Asset','Action','Version','Reason','Changed by','Date'].map(x=><th key={x} className="p-2">{x}</th>)}</tr></thead><tbody>{history.map((h,i)=><tr key={`${h.kind}-${h.version}-${i}`} className="border-t"><td className="p-2">{labels[h.kind]}</td><td>{h.action}</td><td>{h.version}</td><td className="whitespace-pre-wrap">{h.reason}</td><td>{h.updated_by}</td><td>{h.updated_at}</td></tr>)}</tbody></table>{!history.length&&<p className="p-3 text-sm text-slate-500">No changes recorded.</p>}</div></div></>}
+  </section>;
+}
+export default SignatureManagement;

@@ -1,0 +1,2001 @@
+
+
+{% block content %}
+
+<style>
+#teacherApp {
+    background: #f1f5f9;
+    min-height: 100vh;
+    padding: 25px;
+    font-family: Arial, sans-serif;
+}
+
+#teacherApp * {
+    box-sizing: border-box;
+}
+
+.at-header {
+    background: linear-gradient(135deg, #102a43, #2563eb);
+    color: white;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+}
+
+.at-header a {
+    color: white;
+    text-decoration: none;
+}
+
+.at-layout {
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr);
+    gap: 20px;
+}
+
+.at-sidebar {
+    background: #102a43;
+    padding: 15px;
+    border-radius: 10px;
+    align-self: start;
+}
+
+.at-sidebar h4 {
+    color: white;
+    margin: 15px 0;
+}
+
+.at-menu {
+    width: 100%;
+    padding: 13px;
+    border: none;
+    background: #243b53;
+    color: white;
+    border-radius: 6px;
+    margin-bottom: 8px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.at-menu:hover,
+.at-menu.active {
+    background: #2563eb;
+}
+
+.at-content {
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    min-width: 0;
+}
+
+.at-section {
+    margin-bottom: 25px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.at-section h3 {
+    background: #eff6ff;
+    color: #102a43;
+    padding: 15px;
+    margin: 0;
+    font-size: 18px;
+    border-bottom: 1px solid #dbeafe;
+}
+
+.at-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    padding: 20px;
+}
+
+.at-field label {
+    display: block;
+    color: #334155;
+    font-size: 14px;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+.at-field input,
+.at-field select,
+.at-field textarea {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background: white;
+}
+
+.at-field input:focus,
+.at-field select:focus,
+.at-field textarea:focus {
+    outline: 2px solid #93c5fd;
+    border-color: #2563eb;
+}
+
+.at-full {
+    grid-column: 1 / -1;
+}
+
+.at-required {
+    color: #dc2626;
+}
+
+.at-photo {
+    width: 130px;
+    height: 150px;
+    border: 2px dashed #94a3b8;
+    border-radius: 8px;
+    object-fit: cover;
+    display: block;
+    margin-bottom: 15px;
+}
+
+.at-btn {
+    border: none;
+    padding: 12px 20px;
+    border-radius: 6px;
+    background: #2563eb;
+    color: white;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    margin: 5px 2px;
+}
+
+.at-green {
+    background: #15803d;
+}
+
+.at-red {
+    background: #dc2626;
+}
+
+.at-gray {
+    background: #64748b;
+}
+
+.at-orange {
+    background: #c2410c;
+}
+
+.at-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.at-note {
+    background: #eff6ff;
+    padding: 15px;
+    border-radius: 6px;
+    color: #334155;
+    margin-bottom: 20px;
+}
+
+.at-success {
+    background: #dcfce7;
+    color: #166534;
+    padding: 15px;
+    border-radius: 6px;
+    margin-top: 15px;
+}
+
+.at-error {
+    background: #fee2e2;
+    color: #991b1b;
+    padding: 15px;
+    border-radius: 6px;
+    margin-top: 15px;
+}
+
+.at-actions {
+    border-top: 1px solid #e2e8f0;
+    padding-top: 20px;
+}
+
+#teacherApp [hidden] {
+    display: none !important;
+}
+
+@media(max-width: 850px) {
+
+    .at-layout,
+    .at-grid {
+        grid-template-columns: 1fr;
+    }
+
+    #teacherApp {
+        padding: 10px;
+    }
+
+    .at-content {
+        padding: 15px;
+    }
+}
+</style>
+
+
+<div id="teacherApp">
+
+    <!-- HEADER -->
+
+    <div class="at-header">
+
+        <h2>New Teacher Registration</h2>
+
+        <p>
+            School Administration & Teacher Management
+        </p>
+
+        <a href="/admin">
+            ← Back to Admin Dashboard
+        </a>
+
+    </div>
+
+
+    <div class="at-layout">
+
+        <!-- LEFT SIDEBAR -->
+
+        <aside class="at-sidebar">
+
+            <h4>Teacher Registration</h4>
+
+            <button type="button"
+                    class="at-menu active"
+                    data-section="personalSection">
+                1. Personal Information
+            </button>
+
+            <button type="button"
+                    class="at-menu"
+                    data-section="contactSection">
+                2. Contact Information
+            </button>
+
+            <button type="button"
+                    class="at-menu"
+                    data-section="educationSection">
+                3. Educational Qualification
+            </button>
+
+            <button type="button"
+                    class="at-menu"
+                    data-section="employmentSection">
+                4. Employment Information
+            </button>
+
+            <button type="button"
+                    class="at-menu"
+                    data-section="salarySection">
+                5. Salary Information
+            </button>
+
+            <button type="button"
+                    class="at-menu"
+                    data-section="documentSection">
+                6. Upload Documents
+            </button>
+
+            <button type="button"
+                    class="at-menu"
+                    data-section="loginSection">
+                7. Login ID & Password
+            </button>
+
+            <button type="button"
+                    class="at-menu"
+                    data-section="additionalSection">
+                8. Additional Information
+            </button>
+
+            <h4>Teacher Management</h4>
+
+            <a href="/admin/teacher_management"
+               class="at-btn">
+                View All Teachers
+            </a>
+
+        </aside>
+
+
+        <!-- MAIN FORM -->
+
+        <main class="at-content">
+
+            <h2 id="atFormTitle">Add New Teacher</h2>
+
+            <div class="at-note">
+                Complete the teacher registration form.
+                Fields marked with * are mandatory.
+            </div>
+
+
+            <form id="addTeacherForm"
+                  method="POST"
+                  action="/admin/add_teacher"
+                  enctype="multipart/form-data">
+
+                {% if csrf_token is defined %}
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+                {% endif %}
+
+                <input type="hidden"
+                       name="role"
+                       value="teacher">
+
+
+                <!-- 1. PERSONAL INFORMATION -->
+
+                <section class="at-section"
+                         id="personalSection">
+
+                    <h3>1. Personal Information</h3>
+
+                    <div class="at-grid">
+
+                        <div class="at-field">
+
+                            <label>Teacher ID *</label>
+
+                            <input type="text"
+                                   name="teacher_id"
+                                   placeholder="TCH001"
+                                   required>
+
+                        </div>
+
+
+                        <div class="at-field">
+
+                            <label>Full Name *</label>
+
+                            <input type="text"
+                                   name="full_name"
+                                   required>
+
+                        </div>
+
+
+                        <div class="at-field">
+
+                            <label>Father's Name</label>
+
+                            <input type="text"
+                                   name="father_name">
+
+                        </div>
+
+
+                        <div class="at-field">
+
+                            <label>Mother's Name</label>
+
+                            <input type="text"
+                                   name="mother_name">
+
+                        </div>
+
+
+                        <div class="at-field">
+
+                            <label>Gender *</label>
+
+                            <select name="gender" required>
+
+                                <option value="">Select Gender</option>
+                                <option>Male</option>
+                                <option>Female</option>
+                                <option>Other</option>
+
+                            </select>
+
+                        </div>
+
+
+                        <div class="at-field">
+
+                            <label>Date of Birth *</label>
+
+                            <input type="date"
+                                   name="dob"
+                                   id="atDob"
+                                   required>
+
+                        </div>
+
+
+                        <div class="at-field">
+
+                            <label>Blood Group (Optional)</label>
+
+                            <select name="blood_group">
+
+                                <option value="">Select Blood Group</option>
+                                <option>A+</option>
+                                <option>A-</option>
+                                <option>B+</option>
+                                <option>B-</option>
+                                <option>AB+</option>
+                                <option>AB-</option>
+                                <option>O+</option>
+                                <option>O-</option>
+
+                            </select>
+
+                        </div>
+
+
+                        <div class="at-field">
+
+                            <label>Nationality</label>
+
+                            <input type="text"
+                                   name="nationality"
+                                   value="Indian">
+
+                        </div>
+
+
+                        <div class="at-field">
+
+                            <label>Marital Status (Optional)</label>
+
+                            <select name="marital_status">
+
+                                <option value="">Select Status</option>
+                                <option>Single</option>
+                                <option>Married</option>
+                                <option>Other</option>
+
+                            </select>
+
+                        </div>
+
+
+                        <div class="at-field">
+
+                            <label>Passport Size Photograph</label>
+
+                            <img id="atPhotoPreview"
+                                 class="at-photo"
+                                 alt="Teacher photograph"
+                                 hidden>
+
+                            <input type="file"
+                                   name="photo"
+                                   id="atPhoto"
+                                   accept="image/jpeg,image/png">
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- 2. CONTACT INFORMATION -->
+
+                <section class="at-section"
+                         id="contactSection">
+
+                    <h3>2. Contact Information</h3>
+
+                    <div class="at-grid">
+
+                        <div class="at-field">
+
+                            <label>Mobile Number *</label>
+
+                            <input type="tel"
+                                   name="mobile"
+                                   pattern="[0-9]{10}"
+                                   maxlength="10"
+                                   required>
+
+                        </div>
+
+
+                        <div class="at-field">
+
+                            <label>Alternate Mobile Number</label>
+
+                            <input type="tel"
+                                   name="alternate_mobile"
+                                   pattern="[0-9]{10}"
+                                   maxlength="10">
+
+                        </div>
+
+
+                        <div class="at-field">
+
+                            <label>Email Address *</label>
+
+                            <input type="email"
+                                   name="email"
+                                   required>
+
+                        </div>
+
+
+                        <div class="at-field">
+
+                            <label>Emergency Contact Number</label>
+
+                            <input type="tel"
+                                   name="emergency_contact"
+                                   pattern="[0-9]{10}"
+                                   maxlength="10">
+
+                        </div>
+
+
+                        <div class="at-field at-full">
+
+                            <label>Permanent Address *</label>
+
+                            <textarea name="permanent_address"
+                                      id="atPermanentAddress"
+                                      rows="3"
+                                      required></textarea>
+
+                        </div>
+
+
+                        <div class="at-full">
+
+                            <label>
+
+                                <input type="checkbox"
+                                       id="atSameAddress">
+
+                                Current address is same as permanent address
+
+                            </label>
+
+                        </div>
+
+
+                        <div class="at-field at-full">
+
+                            <label>Current Address</label>
+
+                            <textarea name="current_address"
+                                      id="atCurrentAddress"
+                                      rows="3"></textarea>
+
+                        </div>
+
+
+                        <div class="at-field">
+
+                            <label>District</label>
+
+                            <input type="text"
+                                   name="district">
+
+                        </div>
+
+
+                        <div class="at-field">
+
+                            <label>State</label>
+
+                            <input type="text"
+                                   name="state">
+
+                        </div>
+
+
+                        <div class="at-field">
+
+                            <label>PIN Code</label>
+
+                            <input type="text"
+                                   name="pincode"
+                                   pattern="[0-9]{6}"
+                                   maxlength="6">
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- 3. EDUCATIONAL QUALIFICATION -->
+
+                <section class="at-section"
+                         id="educationSection">
+
+                    <h3>3. Educational & Professional Qualification</h3>
+
+                    <div class="at-grid">
+
+                        <div class="at-field">
+
+                            <label>Highest Qualification *</label>
+
+                            <select name="qualification" required>
+
+                                <option value="">Select Qualification</option>
+                                <option>Diploma</option>
+                                <option>Graduation</option>
+                                <option>Post Graduation</option>
+                                <option>B.A.</option>
+                                <option>B.Sc.</option>
+                                <option>B.Com.</option>
+                                <option>B.Tech</option>
+                                <option>M.A.</option>
+                                <option>M.Sc.</option>
+                                <option>M.Com.</option>
+                                <option>M.Tech</option>
+                                <option>Ph.D.</option>
+                                <option>Other</option>
+
+                            </select>
+
+                        </div>
+
+
+                        <div class="at-field">
+
+                            <label>Professional Teaching Qualification</label>
+
+                            <select name="teaching_qualification">
+
+                                <option value="">Select Qualification</option>
+                                <option>B.Ed.</option>
+                                <option>M.Ed.</option>
+                                <option>D.El.Ed.</option>
+                                <option>NTT</option>
+                                <option>B.El.Ed.</option>
+                                <option>B.P.Ed.</option>
+                                <option>M.P.Ed.</option>
+                                <option>Other</option>
+                                <option>Not Applicable</option>
+
+                            </select>
+
+                        </div>
+
+
+                        <div class="at-field">
+
+                            <label>University / Institution</label>
+
+                            <input type="text"
+                                   name="university">
+
+                        </div>
+
+
+                        <div class="at-field">
+
+                            <label>Specialization</label>
+
+                            <input type="text"
+                                   name="specialization">
+
+                        </div>
+
+
+                        <div class="at-field">
+
+                            <label>Passing Year</label>
+
+                            <input type="number"
+                                   name="passing_year"
+                                   min="1950"
+                                   id="atPassingYear">
+
+                        </div>
+
+
+                        <div class="at-field">
+
+                            <label>Percentage (%)</label>
+
+                            <input type="number"
+                                   name="percentage"
+                                   min="0"
+                                   max="100"
+                                   step="0.01">
+
+                        </div>
+
+
+                        <div class="at-field">
+
+                            <label>CTET Qualification</label>
+
+                            <select name="ctet_status">
+
+                                <option value="">Select Status</option>
+                                <option>Qualified</option>
+                                <option>Not Qualified</option>
+                                <option>Not Applicable</option>
+
+                            </select>
+
+                        </div>
+
+
+                        <div class="at-field">
+
+                            <label>State TET Qualification</label>
+
+                            <select name="tet_status">
+
+                                <option value="">Select Status</option>
+                                <option>Qualified</option>
+                                <option>Not Qualified</option>
+                                <option>Not Applicable</option>
+
+                            </select>
+
+                        </div>
+
+
+                        <div class="at-field">
+
+                            <label>Total Teaching Experience (Years)</label>
+
+                            <input type="number"
+                                   name="experience"
+                                   min="0"
+                                   max="70"
+                                   step="0.1"
+                                   value="0">
+
+                        </div>
+
+
+                        <div class="at-field">
+
+                            <label>Previous School / Institution</label>
+
+                            <input type="text"
+                                   name="previous_school">
+
+                        </div>
+
+
+                        <div class="at-field">
+
+                            <label>Previous Designation</label>
+
+                            <input type="text"
+                                   name="previous_designation">
+
+                        </div>
+
+
+                        <div class="at-field at-full">
+
+                            <label>Professional Achievements</label>
+
+                            <textarea name="achievements"
+                                      rows="3"></textarea>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- 4. EMPLOYMENT INFORMATION -->
+
+                <section class="at-section"
+                         id="employmentSection">
+
+                    <h3>4. Employment Information</h3>
+
+                    <div class="at-grid">
+
+                        <div class="at-field">
+
+                            <label>Teacher Designation *</label>
+
+                            <select name="designation" required>
+
+                                <option value="">Select Designation</option>
+                                <option>Nursery Teacher (NTT)</option>
+                                <option>Primary Teacher (PRT)</option>
+                                <option>Trained Graduate Teacher (TGT)</option>
+                                <option>Post Graduate Teacher (PGT)</option>
+                                <option>Computer Teacher</option>
+                                <option>Physical Education Teacher</option>
+                                <option>Music Teacher</option>
+                                <option>Art Teacher</option>
+                                <option>Special Educator</option>
+                                <option>Librarian</option>
+                                <option>Other</option>
+
+                            </select>
+
+                        </div>
+
+
+                        <div class="at-field">
+
+                            <label>Department *</label>
+
+                            <select name="department" required>
+
+                                <option value="">Select Department</option>
+                                <option>Pre-Primary</option>
+                                <option>Primary</option>
+                                <option>Secondary</option>
+                                <option>Senior Secondary</option>
+                                <option>Computer Science</option>
+                                <option>Science</option>
+                                <option>Mathematics</option>
+                                <option>Commerce</option>
+                                <option>Humanities</option>
+                                <option>Languages</option>
+                                <option>Physical Education</option>
+                                <option>Arts & Music</option>
+                                <option>Library</option>
+                                <option>Other</option>
+
+                            </select>
+
+                        </div>
+
+
+                        <div class="at-field">
+
+                            <label>Employment Type *</label>
+
+                            <select name="employment_type" required>
+
+                                <option value="">Select Type</option>
+                                <option>Permanent</option>
+                                <option>Contractual</option>
+                                <option>Temporary</option>
+                                <option>Part Time</option>
+                                <option>Probation</option>
+                                <option>Guest Teacher</option>
+
+                            </select>
+
+                        </div>
+
+
+                        <div class="at-field">
+
+                            <label>Appointment Date</label>
+
+                            <input type="date"
+                                   name="appointment_date">
+
+                        </div>
+
+
+                        <div class="at-field">
+
+                            <label>Joining Date *</label>
+
+                            <input type="date"
+                                   name="joining_date"
+                                   id="atJoiningDate"
+                                   required>
+
+                        </div>
+
+
+                        <div class="at-field">
+
+                            <label>Appointment Letter Number</label>
+
+                            <input type="text"
+                                   name="appointment_number">
+
+                        </div>
+
+
+                        <div class="at-field">
+
+                            <label>Probation Period (Months)</label>
+
+                            <input type="number"
+                                   name="probation_months"
+                                   min="0"
+                                   max="36"
+                                   value="0">
+
+                        </div>
+
+
+                        <div class="at-field">
+
+                            <label>Contract End Date</label>
+
+                            <input type="date"
+                                   name="contract_end_date">
+
+                        </div>
+
+
+                        <div class="at-field">
+
+                            <label>Employment Status</label>
+
+                            <select name="employment_status">
+
+                                <option value="current">
+                                    Currently Working
+                                </option>
+
+                                <option value="former">
+                                    Former Teacher
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- 5. SALARY INFORMATION -->
+
+                <section class="at-section"
+                         id="salarySection">
+
+                    <h3>5. Salary Information</h3>
+
+                    <div class="at-grid">
+
+                        <div class="at-field">
+
+                            <label>Basic Monthly Salary (₹)</label>
+
+                            <input type="number"
+                                   name="basic_salary"
+                                   id="atBasicSalary"
+                                   min="0"
+                                   step="0.01"
+                                   value="0">
+
+                        </div>
+
+
+                        <div class="at-field">
+
+                            <label>Dearness Allowance (₹)</label>
+
+                            <input type="number"
+                                   name="da"
+                                   id="atDA"
+                                   min="0"
+                                   step="0.01"
+                                   value="0">
+
+                        </div>
+
+
+                        <div class="at-field">
+
+                            <label>House Rent Allowance (₹)</label>
+
+                            <input type="number"
+                                   name="hra"
+                                   id="atHRA"
+                                   min="0"
+                                   step="0.01"
+                                   value="0">
+
+                        </div>
+
+
+                        <div class="at-field">
+
+                            <label>Transport Allowance (₹)</label>
+
+                            <input type="number"
+                                   name="transport_allowance"
+                                   id="atTA"
+                                   min="0"
+                                   step="0.01"
+                                   value="0">
+
+                        </div>
+
+
+                        <div class="at-field">
+
+                            <label>Other Allowances (₹)</label>
+
+                            <input type="number"
+                                   name="other_allowances"
+                                   id="atOtherAllowance"
+                                   min="0"
+                                   step="0.01"
+                                   value="0">
+
+                        </div>
+
+
+                        <div class="at-field">
+
+                            <label>Total Gross Salary (₹)</label>
+
+                            <input type="number"
+                                   name="gross_salary"
+                                   id="atGrossSalary"
+                                   readonly>
+
+                        </div>
+
+
+                        <div class="at-field">
+
+                            <label>Monthly Deductions (₹)</label>
+
+                            <input type="number"
+                                   name="deductions"
+                                   id="atDeductions"
+                                   min="0"
+                                   step="0.01"
+                                   value="0">
+
+                        </div>
+
+
+                        <div class="at-field">
+
+                            <label>Net Monthly Salary (₹)</label>
+
+                            <input type="number"
+                                   name="salary"
+                                   id="atNetSalary"
+                                   readonly>
+
+                        </div>
+
+
+                        <div class="at-field">
+
+                            <label>Salary Payment Method</label>
+
+                            <select name="payment_method">
+
+                                <option>Bank Transfer</option>
+                                <option>Cheque</option>
+                                <option>Cash</option>
+
+                            </select>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- 6. UPLOAD DOCUMENTS -->
+
+                <section class="at-section"
+                         id="documentSection">
+
+                    <h3>6. Teacher Documents</h3>
+
+                    <div class="at-grid">
+
+                        <div class="at-field">
+
+                            <label>Identity Proof</label>
+
+                            <input type="file"
+                                   name="identity_proof"
+                                   accept=".pdf,.jpg,.jpeg,.png">
+
+                        </div>
+
+
+                        <div class="at-field">
+
+                            <label>Class 10 Certificate</label>
+
+                            <input type="file"
+                                   name="class10_certificate"
+                                   accept=".pdf,.jpg,.jpeg,.png">
+
+                        </div>
+
+
+                        <div class="at-field">
+
+                            <label>Class 12 Certificate</label>
+
+                            <input type="file"
+                                   name="class12_certificate"
+                                   accept=".pdf,.jpg,.jpeg,.png">
+
+                        </div>
+
+
+                        <div class="at-field">
+
+                            <label>Graduation Certificate</label>
+
+                            <input type="file"
+                                   name="graduation_certificate"
+                                   accept=".pdf,.jpg,.jpeg,.png">
+
+                        </div>
+
+
+                        <div class="at-field">
+
+                            <label>Post Graduation Certificate</label>
+
+                            <input type="file"
+                                   name="pg_certificate"
+                                   accept=".pdf,.jpg,.jpeg,.png">
+
+                        </div>
+
+
+                        <div class="at-field">
+
+                            <label>B.Ed. / D.El.Ed. Certificate</label>
+
+                            <input type="file"
+                                   name="certificate"
+                                   accept=".pdf,.jpg,.jpeg,.png">
+
+                        </div>
+
+
+                        <div class="at-field">
+
+                            <label>CTET / TET Certificate</label>
+
+                            <input type="file"
+                                   name="tet_certificate"
+                                   accept=".pdf,.jpg,.jpeg,.png">
+
+                        </div>
+
+
+                        <div class="at-field">
+
+                            <label>Experience Certificate</label>
+
+                            <input type="file"
+                                   name="experience_certificate"
+                                   accept=".pdf,.jpg,.jpeg,.png">
+
+                        </div>
+
+
+                        <div class="at-field">
+
+                            <label>Appointment Letter</label>
+
+                            <input type="file"
+                                   name="appointment_letter"
+                                   accept=".pdf,.jpg,.jpeg,.png">
+
+                        </div>
+
+
+                        <div class="at-field">
+
+                            <label>Resume / CV</label>
+
+                            <input type="file"
+                                   name="resume"
+                                   accept=".pdf">
+
+                        </div>
+
+
+                        <div class="at-field">
+
+                            <label>Teacher Signature</label>
+
+                            <input type="file"
+                                   name="signature"
+                                   accept=".jpg,.jpeg,.png">
+
+                        </div>
+
+
+                        <div class="at-field">
+
+                            <label>Other Supporting Document</label>
+
+                            <input type="file"
+                                   name="other_document"
+                                   accept=".pdf,.jpg,.jpeg,.png">
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- 7. LOGIN ACCOUNT -->
+
+                <section class="at-section"
+                         id="loginSection">
+
+                    <h3>7. Teacher Login ID & Password</h3>
+
+                    <div class="at-grid">
+
+                        <div class="at-field">
+
+                            <label>Login Username *</label>
+
+                            <input type="text"
+                                   name="username"
+                                   id="atUsername"
+                                   minlength="4"
+                                   autocomplete="off"
+                                   required>
+
+                        </div>
+
+
+                        <div class="at-field">
+
+                            <label>Login Role</label>
+
+                            <input type="text"
+                                   value="Teacher"
+                                   readonly>
+
+                        </div>
+
+
+                        <div class="at-field">
+
+                            <label>Temporary Password *</label>
+
+                            <input type="password"
+                                   name="password"
+                                   id="atPassword"
+                                   minlength="12"
+                                   autocomplete="new-password"
+                                   required>
+
+                        </div>
+
+
+                        <div class="at-field">
+
+                            <label>Confirm Password *</label>
+
+                            <input type="password"
+                                   name="confirm_password"
+                                   id="atConfirmPassword"
+                                   minlength="12"
+                                   autocomplete="new-password"
+                                   required>
+
+                        </div>
+
+
+                        <div class="at-full">
+
+                            <button type="button"
+                                    class="at-btn"
+                                    id="atGeneratePassword">
+
+                                Generate Strong Password
+
+                            </button>
+
+
+                            <button type="button"
+                                    class="at-btn at-gray"
+                                    id="atTogglePassword">
+
+                                Show / Hide Password
+
+                            </button>
+
+                        </div>
+
+
+                        <div class="at-field">
+
+                            <label>Account Status *</label>
+
+                            <select name="status" required>
+
+                                <option value="active">
+                                    Active
+                                </option>
+
+                                <option value="inactive">
+                                    Inactive
+                                </option>
+
+                            </select>
+
+                        </div>
+
+
+                        <div class="at-full">
+
+                            <label>
+
+                                <input type="checkbox"
+                                       name="force_password_change"
+                                       value="yes"
+                                       checked>
+
+                                Require password change on first login
+
+                            </label>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- 8. ADDITIONAL INFORMATION -->
+
+                <section class="at-section"
+                         id="additionalSection">
+
+                    <h3>8. Additional Information</h3>
+
+                    <div class="at-grid">
+
+                        <div class="at-field at-full">
+
+                            <label>Skills & Special Achievements</label>
+
+                            <textarea name="skills"
+                                      rows="3"></textarea>
+
+                        </div>
+
+
+                        <div class="at-field at-full">
+
+                            <label>Admin Remarks</label>
+
+                            <textarea name="remarks"
+                                      rows="4"></textarea>
+
+                        </div>
+
+
+                        <div class="at-full">
+
+                            <label>
+
+                                <input type="checkbox"
+                                       name="verification"
+                                       value="yes"
+                                       required>
+
+                                I confirm that the teacher's information
+                                has been verified and is correct.
+
+                            </label>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- FORM BUTTONS -->
+
+                <div class="at-actions">
+
+                    <button type="submit"
+                            class="at-btn at-green"
+                            id="atSaveButton">
+
+                        Save & Register Teacher
+
+                    </button>
+
+
+                    <button type="reset"
+                            class="at-btn at-orange">
+
+                        Reset Form
+
+                    </button>
+
+
+                    <a href="/admin/teacher_management"
+                       class="at-btn at-gray">
+
+                        View All Teachers
+
+                    </a>
+
+
+                    <a href="/admin"
+                       class="at-btn at-red">
+
+                        Cancel
+
+                    </a>
+
+                </div>
+
+
+                <div id="atMessage"
+                     role="status"></div>
+
+            </form>
+
+        </main>
+
+    </div>
+
+</div>
+
+
+<script>
+
+(function () {
+
+    "use strict";
+
+    function initializeTeacherForm() {
+
+        const app = document.getElementById("teacherApp");
+
+        const form = document.getElementById("addTeacherForm");
+
+        if (!app || !form) return;
+
+        const get = id => document.getElementById(id);
+
+        let photoURL = null;
+
+
+        /* CURRENT DATE */
+
+        const date = new Date();
+
+        const today = [
+
+            date.getFullYear(),
+
+            String(date.getMonth() + 1).padStart(2, "0"),
+
+            String(date.getDate()).padStart(2, "0")
+
+        ].join("-");
+
+
+        get("atDob").max = today;
+
+        get("atPassingYear").max = date.getFullYear();
+
+        get("atJoiningDate").value = today;
+
+        get("atJoiningDate").defaultValue = today;
+
+
+        /* SIDEBAR NAVIGATION */
+
+        app.querySelectorAll(".at-menu").forEach(button => {
+
+            button.addEventListener("click", () => {
+
+                app.querySelectorAll(".at-menu").forEach(b => {
+
+                    b.classList.remove("active");
+
+                });
+
+                button.classList.add("active");
+
+                const section = get(button.dataset.section);
+
+                if (section) {
+
+                    section.scrollIntoView({
+
+                        behavior: "smooth",
+
+                        block: "start"
+
+                    });
+
+                }
+
+            });
+
+        });
+
+
+        /* PHOTOGRAPH PREVIEW */
+
+        get("atPhoto").addEventListener("change", function () {
+
+            const file = this.files[0];
+
+            const preview = get("atPhotoPreview");
+
+            if (photoURL) {
+
+                URL.revokeObjectURL(photoURL);
+
+                photoURL = null;
+
+            }
+
+            preview.hidden = true;
+
+            if (!file) return;
+
+            if (!["image/jpeg", "image/png"].includes(file.type)) {
+
+                alert("Please select a JPG or PNG image.");
+
+                this.value = "";
+
+                return;
+
+            }
+
+            if (file.size > 5 * 1024 * 1024) {
+
+                alert("Photograph must be smaller than 5 MB.");
+
+                this.value = "";
+
+                return;
+
+            }
+
+            photoURL = URL.createObjectURL(file);
+
+            preview.src = photoURL;
+
+            preview.hidden = false;
+
+        });
+
+
+        /* COPY PERMANENT ADDRESS */
+
+        function copyAddress() {
+
+            const same = get("atSameAddress").checked;
+
+            const current = get("atCurrentAddress");
+
+            if (same) {
+
+                current.value = get("atPermanentAddress").value;
+
+            }
+
+            current.readOnly = same;
+
+        }
+
+        get("atSameAddress").addEventListener(
+
+            "change",
+
+            copyAddress
+
+        );
+
+        get("atPermanentAddress").addEventListener(
+
+            "input",
+
+            copyAddress
+
+        );
+
+
+        /* AUTOMATIC SALARY CALCULATION */
+
+        function numberValue(id) {
+
+            return Number(get(id).value) || 0;
+
+        }
+
+
+        function calculateSalary() {
+
+            const gross =
+
+                numberValue("atBasicSalary") +
+
+                numberValue("atDA") +
+
+                numberValue("atHRA") +
+
+                numberValue("atTA") +
+
+                numberValue("atOtherAllowance");
+
+
+            const deductions = numberValue("atDeductions");
+
+            const net = gross - deductions;
+
+
+            get("atGrossSalary").value = gross.toFixed(2);
+
+            get("atNetSalary").value = net.toFixed(2);
+
+            get("atDeductions").max = gross;
+
+            get("atDeductions").setCustomValidity(
+
+                deductions > gross
+
+                    ? "Deductions cannot exceed gross salary."
+
+                    : ""
+
+            );
+
+        }
+
+
+        [
+
+            "atBasicSalary",
+
+            "atDA",
+
+            "atHRA",
+
+            "atTA",
+
+            "atOtherAllowance",
+
+            "atDeductions"
+
+        ].forEach(id => {
+
+            get(id).addEventListener("input", calculateSalary);
+
+        });
+
+
+        /* GENERATE SECURE PASSWORD */
+
+        get("atGeneratePassword").addEventListener(
+
+            "click",
+
+            () => {
+
+                const bytes = new Uint8Array(16);
+
+                crypto.getRandomValues(bytes);
+
+                const password = Array.from(bytes)
+
+                    .map(byte =>
+
+                        byte.toString(16).padStart(2, "0")
+
+                    ).join("");
+
+                get("atPassword").value = password;
+
+                get("atConfirmPassword").value = password;
+
+                validatePassword();
+
+            }
+
+        );
+
+
+        /* SHOW / HIDE PASSWORD */
+
+        get("atTogglePassword").addEventListener(
+
+            "click",
+
+            () => {
+
+                const type = get("atPassword").type === "password"
+
+                    ? "text"
+
+                    : "password";
+
+                get("atPassword").type = type;
+
+                get("atConfirmPassword").type = type;
+
+            }
+
+        );
+
+
+        /* PASSWORD VALIDATION */
+
+        function validatePassword() {
+
+            const password = get("atPassword").value;
+
+            const confirmPassword = get("atConfirmPassword");
+
+            confirmPassword.setCustomValidity(
+
+                password !== confirmPassword.value
+
+                    ? "Passwords do not match."
+
+                    : ""
+
+            );
+
+        }
+
+        get("atPassword").addEventListener(
+
+            "input",
+
+            validatePassword
+
+        );
+
+        get("atConfirmPassword").addEventListener(
+
+            "input",
+
+            validatePassword
+
+        );
+
+
+        /* DOCUMENT SIZE VALIDATION */
+
+        form.querySelectorAll('input[type="file"]')
+
+            .forEach(input => {
+
+                input.addEventListener("change", function () {
+
+                    const file = this.files[0];
+
+                    if (file && file.size > 5 * 1024 * 1024) {
+
+                        alert("Each document must be smaller than 5 MB.");
+
+                        this.value = "";
+
+                    }
+
+                });
+
+            });
+
+
+        /* DISPLAY MESSAGE */
+
+        function message(text, success) {
+
+            const box = get("atMessage");
+
+            box.className = success
+
+                ? "at-success"
+
+                : "at-error";
+
+            box.textContent = text;
+
+        }
+
+
+        /* SAVE TEACHER */
+
+        form.addEventListener("submit", async event => {
+
+            event.preventDefault();
+
+            validatePassword();
+
+            calculateSalary();
+
+            if (!form.reportValidity()) return;
+
+            if (!confirm("Confirm new teacher registration?")) {
+
+                return;
+
+            }
+
+            const button = get("atSaveButton");
+
+            const data = new FormData(form);
+
+            data.set(
+
+                "force_password_change",
+
+                form.elements.force_password_change.checked
+
+                    ? "yes"
+
+                    : "no"
+
+            );
+
+            button.disabled = true;
+
+            button.textContent = "Registering Teacher...";
+
+            const headers = {};
+
+            const csrf = document.querySelector(
+
+                'meta[name="csrf-token"]'
+
+            );
+
+            if (csrf) {
+
+                headers["X-CSRFToken"] = csrf.content;
+
+            }
+
+            try {
+
+                const response = await fetch(
+
+                    form.action,
+
+                    {
+
+                        method: "POST",
+
+                        body: data,
+
+                        headers: headers,
+
+                        credentials: "same-origin"
+
+                    }
+
+                );
+
+                const contentType =
+
+                    response.headers.get("content-type") || "";
+
+                if (!contentType.includes("application/json")) {
+
+                    throw new Error(
+
+                        "Expected a JSON response from the Flask backend."
+
+                    );
+
+                }
+
+                const result = await response.json();
+
+                if (!response.ok || !result.success) {
+
+                    throw new Error(
+
+                        result.message || "Teacher registration failed."
+
+                    );
+
+                }
+
+                form.reset();
+
+                message(
+
+                    result.message || "Teacher registered successfully.",
+
+                    true
+
+                );
+
+            } catch (error) {
+
+                message(error.message, false);
+
+            } finally {
+
+                button.disabled = false;
+
+                button.textContent = "Save & Register Teacher";
+
+            }
+
+        });
+
+
+        /* RESET FORM */
+
+        form.addEventListener("reset", () => {
+
+            if (photoURL) {
+
+                URL.revokeObjectURL(photoURL);
+
+                photoURL = null;
+
+            }
+
+            get("atPhotoPreview").hidden = true;
+
+            get("atMessage").textContent = "";
+
+            get("atMessage").className = "";
+
+            get("atPassword").type = "password";
+
+            get("atConfirmPassword").type = "password";
+
+            get("atConfirmPassword").setCustomValidity("");
+
+            requestAnimationFrame(() => {
+
+                copyAddress();
+
+                calculateSalary();
+
+            });
+
+        });
+
+
+        calculateSalary();
+
+    }
+
+
+    if (document.readyState === "loading") {
+
+        document.addEventListener(
+
+            "DOMContentLoaded",
+
+            initializeTeacherForm
+
+        );
+
+    } else {
+
+        initializeTeacherForm();
+
+    }
+
+})();
+
+</script>
+{% endblock %}
+

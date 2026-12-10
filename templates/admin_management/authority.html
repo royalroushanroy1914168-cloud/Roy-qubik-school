@@ -1,0 +1,2499 @@
+
+
+{% block content %}
+
+<style>
+.am-page {
+    background: #f1f5f9;
+    min-height: 100vh;
+    padding: 25px;
+    font-family: Arial, sans-serif;
+}
+
+.am-header {
+    background: linear-gradient(135deg, #102a43, #2563eb);
+    color: white;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+}
+
+.am-header h2 {
+    margin: 0 0 10px;
+}
+
+.am-layout {
+    display: grid;
+    grid-template-columns: 270px minmax(0, 1fr);
+    gap: 20px;
+}
+
+.am-sidebar {
+    background: #102a43;
+    padding: 15px;
+    border-radius: 10px;
+    align-self: start;
+}
+
+.am-sidebar h4 {
+    color: white;
+    margin: 20px 0 10px;
+    font-size: 15px;
+}
+
+.am-menu {
+    width: 100%;
+    border: none;
+    background: #243b53;
+    color: white;
+    padding: 13px;
+    margin-bottom: 7px;
+    border-radius: 6px;
+    text-align: left;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.am-menu:hover,
+.am-menu.active {
+    background: #2563eb;
+}
+
+.am-content {
+    background: white;
+    border-radius: 10px;
+    padding: 25px;
+    min-height: 650px;
+    overflow: hidden;
+}
+
+.am-content h3 {
+    color: #102a43;
+    border-bottom: 2px solid #e2e8f0;
+    padding-bottom: 15px;
+}
+
+.am-content h4 {
+    color: #2563eb;
+    margin: 25px 0 15px;
+}
+
+.am-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.am-field label {
+    display: block;
+    font-size: 14px;
+    font-weight: bold;
+    color: #334155;
+    margin-bottom: 7px;
+}
+
+.am-field input,
+.am-field select,
+.am-field textarea {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    box-sizing: border-box;
+    background: white;
+}
+
+.am-full {
+    grid-column: 1 / -1;
+}
+
+.am-btn {
+    display: inline-block;
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 12px 18px;
+    margin: 5px 2px;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.am-green { background: #15803d; }
+.am-orange { background: #c2410c; }
+.am-red { background: #dc2626; }
+.am-gray { background: #64748b; }
+
+.am-actions {
+    margin-top: 25px;
+}
+
+.am-table-wrap {
+    overflow-x: auto;
+}
+
+.am-table {
+    width: 100%;
+    border-collapse: collapse;
+    white-space: nowrap;
+    margin-top: 20px;
+}
+
+.am-table th {
+    background: #102a43;
+    color: white;
+    padding: 12px;
+    text-align: left;
+}
+
+.am-table td {
+    border-bottom: 1px solid #e2e8f0;
+    padding: 12px;
+}
+
+.am-note {
+    background: #eff6ff;
+    color: #334155;
+    padding: 15px;
+    border-radius: 6px;
+    margin: 15px 0;
+}
+
+.am-success {
+    background: #dcfce7;
+    color: #166534;
+    padding: 15px;
+    border-radius: 6px;
+    margin-top: 15px;
+}
+
+.am-error {
+    background: #fee2e2;
+    color: #991b1b;
+    padding: 15px;
+    border-radius: 6px;
+    margin-top: 15px;
+}
+
+.am-photo {
+    width: 120px;
+    height: 145px;
+    object-fit: cover;
+    border: 2px solid #cbd5e1;
+    border-radius: 8px;
+    margin-bottom: 12px;
+}
+
+.am-stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+}
+
+.am-stat {
+    background: #eff6ff;
+    border-left: 5px solid #2563eb;
+    padding: 20px;
+    border-radius: 8px;
+}
+
+.am-stat h2 {
+    color: #2563eb;
+    margin: 10px 0;
+}
+
+.am-page [hidden] {
+    display: none !important;
+}
+
+@media(max-width: 800px) {
+    .am-layout,
+    .am-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .am-page {
+        padding: 10px;
+    }
+
+    .am-content {
+        padding: 15px;
+    }
+}
+</style>
+
+<div class="am-page">
+
+    <!-- HEADER -->
+
+    <div class="am-header">
+
+        <h2>School Authority Management</h2>
+
+        <p>Principal | Chairman | Examination Controller</p>
+
+        <a href="/admin" style="color:white;">
+            ← Back to Admin Dashboard
+        </a>
+
+    </div>
+
+    <div class="am-layout">
+
+        <!-- SIDEBAR -->
+
+        <aside class="am-sidebar">
+
+            <h4>Overview</h4>
+
+            <button type="button"
+                    class="am-menu"
+                    onclick="openDashboard()">
+
+                Dashboard Overview
+
+            </button>
+
+            <h4>Create New Account</h4>
+
+            <button type="button"
+                    class="am-menu"
+                    onclick="openCreate('principal')">
+
+                + Add New Principal
+
+            </button>
+
+            <button type="button"
+                    class="am-menu"
+                    onclick="openCreate('chairman')">
+
+                + Add New Chairman
+
+            </button>
+
+            <button type="button"
+                    class="am-menu"
+                    onclick="openCreate('exam_controller')">
+
+                + Add Examination Controller
+
+            </button>
+
+            <h4>Manage Accounts</h4>
+
+            <button type="button"
+                    class="am-menu"
+                    onclick="showRecords('')">
+
+                View All Accounts
+
+            </button>
+
+            <button type="button"
+                    class="am-menu"
+                    onclick="showRecords('principal')">
+
+                Edit Principal Details
+
+            </button>
+
+            <button type="button"
+                    class="am-menu"
+                    onclick="showRecords('chairman')">
+
+                Edit Chairman Details
+
+            </button>
+
+            <button type="button"
+                    class="am-menu"
+                    onclick="showRecords('exam_controller')">
+
+                Edit Examination Controller
+
+            </button>
+
+            <h4>Login & Security</h4>
+
+            <button type="button"
+                    class="am-menu"
+                    onclick="openPasswordReset()">
+
+                Reset Login Password
+
+            </button>
+
+            <button type="button"
+                    class="am-menu"
+                    onclick="openStatus()">
+
+                Activate / Deactivate Account
+
+            </button>
+
+            <h4>Documents</h4>
+
+            <button type="button"
+                    class="am-menu"
+                    onclick="showRecords('')">
+
+                Manage Uploaded Documents
+
+            </button>
+
+        </aside>
+
+        <!-- MAIN CONTENT -->
+
+        <main class="am-content" id="amMain">
+
+            <!-- DASHBOARD -->
+
+            <section id="dashboardSection">
+
+                <h3>Authority Management Overview</h3>
+
+                <div class="am-stats">
+
+                    <div class="am-stat">
+                        Total Principals
+                        <h2 id="principalCount">0</h2>
+                    </div>
+
+                    <div class="am-stat">
+                        Total Chairmen
+                        <h2 id="chairmanCount">0</h2>
+                    </div>
+
+                    <div class="am-stat">
+                        Examination Controllers
+                        <h2 id="examCount">0</h2>
+                    </div>
+
+                    <div class="am-stat">
+                        Active Accounts
+                        <h2 id="activeCount">0</h2>
+                    </div>
+
+                    <div class="am-stat">
+                        Inactive Accounts
+                        <h2 id="inactiveCount">0</h2>
+                    </div>
+
+                    <div class="am-stat">
+                        Total Accounts
+                        <h2 id="totalCount">0</h2>
+                    </div>
+
+                </div>
+
+                <div class="am-note">
+                    Select any function from the left sidebar.
+                    All forms open inside this dashboard.
+                </div>
+
+            </section>
+
+            <!-- CREATE AND EDIT ACCOUNT -->
+
+            <section id="createSection" hidden>
+
+                <h3 id="formTitle">Create Account</h3>
+
+                <form id="authorityForm"
+                      enctype="multipart/form-data"
+                      onsubmit="saveAccount(event)">
+
+                    <input type="hidden"
+                           name="action"
+                           id="formAction"
+                           value="add">
+
+                    <input type="hidden"
+                           name="record_id"
+                           id="recordId">
+
+                    <!-- ROLE INFORMATION -->
+
+                    <h4>1. Role Information</h4>
+
+                    <div class="am-grid">
+
+                        <div class="am-field">
+
+                            <label>Select Role *</label>
+
+                            <select name="role"
+                                    id="authorityRole"
+                                    onchange="changeRole()"
+                                    required>
+
+                                <option value="principal">
+                                    Principal
+                                </option>
+
+                                <option value="chairman">
+                                    Chairman
+                                </option>
+
+                                <option value="exam_controller">
+                                    Examination Controller
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="am-field">
+
+                            <label>Employee / Authority ID *</label>
+
+                            <input name="employee_id"
+                                   id="employeeId"
+                                   required>
+
+                        </div>
+
+                        <div class="am-field">
+
+                            <label>Account Status *</label>
+
+                            <select name="status" required>
+
+                                <option value="active">
+                                    Active
+                                </option>
+
+                                <option value="inactive">
+                                    Inactive
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="am-field">
+
+                            <label>Official Designation</label>
+
+                            <input name="designation"
+                                   id="designation">
+
+                        </div>
+
+                    </div>
+
+                    <!-- PERSONAL INFORMATION -->
+
+                    <h4>2. Personal Information</h4>
+
+                    <div class="am-grid">
+
+                        <div class="am-field">
+                            <label>Full Name *</label>
+                            <input name="full_name" required>
+                        </div>
+
+                        <div class="am-field">
+                            <label>Father's Name</label>
+                            <input name="father_name">
+                        </div>
+
+                        <div class="am-field">
+                            <label>Mother's Name</label>
+                            <input name="mother_name">
+                        </div>
+
+                        <div class="am-field">
+
+                            <label>Gender</label>
+
+                            <select name="gender">
+
+                                <option value="">Select Gender</option>
+                                <option>Male</option>
+                                <option>Female</option>
+                                <option>Other</option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="am-field">
+                            <label>Date of Birth</label>
+                            <input type="date" name="dob">
+                        </div>
+
+                        <div class="am-field">
+
+                            <label>Blood Group (Optional)</label>
+
+                            <select name="blood_group">
+
+                                <option value="">Select Blood Group</option>
+                                <option>A+</option>
+                                <option>A-</option>
+                                <option>B+</option>
+                                <option>B-</option>
+                                <option>AB+</option>
+                                <option>AB-</option>
+                                <option>O+</option>
+                                <option>O-</option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="am-field">
+                            <label>Nationality</label>
+                            <input name="nationality" value="Indian">
+                        </div>
+
+                        <div class="am-field">
+
+                            <label>Marital Status (Optional)</label>
+
+                            <select name="marital_status">
+
+                                <option value="">Select Status</option>
+                                <option>Single</option>
+                                <option>Married</option>
+                                <option>Other</option>
+
+                            </select>
+
+                        </div>
+
+                    </div>
+
+                    <!-- CONTACT INFORMATION -->
+
+                    <h4>3. Contact Information</h4>
+
+                    <div class="am-grid">
+
+                        <div class="am-field">
+
+                            <label>Mobile Number *</label>
+
+                            <input type="tel"
+                                   name="mobile"
+                                   pattern="[0-9]{10}"
+                                   maxlength="10"
+                                   required>
+
+                        </div>
+
+                        <div class="am-field">
+
+                            <label>Alternate Mobile Number</label>
+
+                            <input type="tel"
+                                   name="alternate_mobile"
+                                   pattern="[0-9]{10}"
+                                   maxlength="10">
+
+                        </div>
+
+                        <div class="am-field">
+
+                            <label>Email Address *</label>
+
+                            <input type="email"
+                                   name="email"
+                                   required>
+
+                        </div>
+
+                        <div class="am-field">
+
+                            <label>Emergency Contact</label>
+
+                            <input type="tel"
+                                   name="emergency_contact">
+
+                        </div>
+
+                        <div class="am-field am-full">
+
+                            <label>Permanent Address</label>
+
+                            <textarea name="permanent_address"
+                                      rows="3"></textarea>
+
+                        </div>
+
+                        <div class="am-field am-full">
+
+                            <label>Current Address</label>
+
+                            <textarea name="current_address"
+                                      rows="3"></textarea>
+
+                        </div>
+
+                        <div class="am-field">
+                            <label>District</label>
+                            <input name="district">
+                        </div>
+
+                        <div class="am-field">
+                            <label>State</label>
+                            <input name="state">
+                        </div>
+
+                        <div class="am-field">
+
+                            <label>PIN Code</label>
+
+                            <input name="pincode"
+                                   pattern="[0-9]{6}"
+                                   maxlength="6">
+
+                        </div>
+
+                    </div>
+
+                    <!-- PROFESSIONAL INFORMATION -->
+
+                    <h4>4. Educational & Professional Information</h4>
+
+                    <div class="am-grid">
+
+                        <div class="am-field">
+                            <label>Highest Qualification</label>
+                            <input name="qualification">
+                        </div>
+
+                        <div class="am-field">
+                            <label>University / Institution</label>
+                            <input name="university">
+                        </div>
+
+                        <div class="am-field">
+                            <label>Specialization</label>
+                            <input name="specialization">
+                        </div>
+
+                        <div class="am-field">
+
+                            <label>Total Experience (Years)</label>
+
+                            <input type="number"
+                                   name="experience"
+                                   min="0"
+                                   max="70">
+
+                        </div>
+
+                        <div class="am-field">
+                            <label>Previous Institution</label>
+                            <input name="previous_institution">
+                        </div>
+
+                        <div class="am-field">
+                            <label>Previous Designation</label>
+                            <input name="previous_designation">
+                        </div>
+
+                        <div class="am-field am-full">
+
+                            <label>Professional Achievements</label>
+
+                            <textarea name="achievements"
+                                      rows="4"></textarea>
+
+                        </div>
+
+                    </div>
+
+                    <!-- APPOINTMENT INFORMATION -->
+
+                    <h4>5. Appointment & Employment Information</h4>
+
+                    <div class="am-grid">
+
+                        <div class="am-field">
+
+                            <label>Appointment Date *</label>
+
+                            <input type="date"
+                                   name="appointment_date"
+                                   required>
+
+                        </div>
+
+                        <div class="am-field">
+
+                            <label>Joining Date *</label>
+
+                            <input type="date"
+                                   name="joining_date"
+                                   required>
+
+                        </div>
+
+                        <div class="am-field">
+
+                            <label>Appointment Letter Number</label>
+
+                            <input name="appointment_number">
+
+                        </div>
+
+                        <div class="am-field">
+
+                            <label>Employment Type</label>
+
+                            <select name="employment_type">
+
+                                <option>Permanent</option>
+                                <option>Contractual</option>
+                                <option>Temporary</option>
+                                <option>Honorary</option>
+                                <option>Probation</option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="am-field">
+
+                            <label>Monthly Salary / Honorarium (₹)</label>
+
+                            <input type="number"
+                                   name="salary"
+                                   min="0"
+                                   step="0.01">
+
+                        </div>
+
+                        <div class="am-field">
+
+                            <label>Term End Date</label>
+
+                            <input type="date"
+                                   name="term_end_date">
+
+                        </div>
+
+                    </div>
+
+                    <!-- EXAM CONTROLLER SPECIAL INFORMATION -->
+
+                    <div id="examFields" hidden>
+
+                        <h4>6. Examination Controller Information</h4>
+
+                        <div class="am-grid">
+
+                            <div class="am-field">
+
+                                <label>Examination Department</label>
+
+                                <input name="exam_department"
+                                       value="Examination Department">
+
+                            </div>
+
+                            <div class="am-field">
+
+                                <label>Examination Experience (Years)</label>
+
+                                <input type="number"
+                                       name="exam_experience"
+                                       min="0"
+                                       max="70">
+
+                            </div>
+
+                            <div class="am-field">
+
+                                <label>Board Examination Experience</label>
+
+                                <select name="board_experience">
+
+                                    <option value="">Select</option>
+                                    <option>Yes</option>
+                                    <option>No</option>
+
+                                </select>
+
+                            </div>
+
+                            <div class="am-field">
+
+                                <label>Previous Examination Role</label>
+
+                                <input name="previous_exam_role">
+
+                            </div>
+
+                            <div class="am-field am-full">
+
+                                <label>Additional Examination Responsibilities</label>
+
+                                <textarea name="exam_responsibilities"
+                                          rows="3"></textarea>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <!-- DOCUMENT UPLOAD -->
+
+                    <h4>7. Photograph & Documents</h4>
+
+                    <div class="am-grid">
+
+                        <div class="am-field">
+
+                            <label>Passport Size Photograph</label>
+
+                            <img id="photoPreview"
+                                 class="am-photo"
+                                 alt="Photograph preview"
+                                 hidden>
+
+                            <input type="file"
+                                   name="photo"
+                                   accept=".jpg,.jpeg,.png"
+                                   onchange="previewPhoto(event)">
+
+                        </div>
+
+                        <div class="am-field">
+
+                            <label>Signature</label>
+
+                            <input type="file"
+                                   name="signature"
+                                   accept=".jpg,.jpeg,.png">
+
+                        </div>
+
+                        <div class="am-field">
+
+                            <label>Identity Proof</label>
+
+                            <input type="file"
+                                   name="identity_proof"
+                                   accept=".pdf,.jpg,.jpeg,.png">
+
+                        </div>
+
+                        <div class="am-field">
+
+                            <label>Qualification Certificate</label>
+
+                            <input type="file"
+                                   name="qualification_certificate"
+                                   accept=".pdf,.jpg,.jpeg,.png">
+
+                        </div>
+
+                        <div class="am-field">
+
+                            <label>Experience Certificate</label>
+
+                            <input type="file"
+                                   name="experience_certificate"
+                                   accept=".pdf,.jpg,.jpeg,.png">
+
+                        </div>
+
+                        <div class="am-field">
+
+                            <label>Appointment Letter</label>
+
+                            <input type="file"
+                                   name="appointment_letter"
+                                   accept=".pdf,.jpg,.jpeg,.png">
+
+                        </div>
+
+                        <div class="am-field">
+
+                            <label>Resume / CV</label>
+
+                            <input type="file"
+                                   name="resume"
+                                   accept=".pdf">
+
+                        </div>
+
+                        <div class="am-field">
+
+                            <label>Other Supporting Documents</label>
+
+                            <input type="file"
+                                   name="other_document"
+                                   accept=".pdf,.jpg,.jpeg,.png">
+
+                        </div>
+
+                    </div>
+
+                    <!-- EXISTING DOCUMENTS -->
+
+                    <div id="existingDocumentsSection" hidden>
+
+                        <h4>Existing Uploaded Documents</h4>
+
+                        <div class="am-note">
+
+                            Upload a new file to replace an existing
+                            document. Leave the file field empty
+                            to retain the previous document.
+
+                        </div>
+
+                        <div class="am-table-wrap">
+
+                            <table class="am-table">
+
+                                <thead>
+                                    <tr>
+                                        <th>Document</th>
+                                        <th>Status</th>
+                                        <th>View</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="existingDocuments">
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    </div>
+
+                    <!-- LOGIN INFORMATION -->
+
+                    <h4>8. Login ID & Password</h4>
+
+                    <div class="am-grid">
+
+                        <div class="am-field">
+
+                            <label>Login Username *</label>
+
+                            <input name="username"
+                                   autocomplete="off"
+                                   required>
+
+                        </div>
+
+                        <div class="am-field">
+
+                            <label>Temporary Password *</label>
+
+                            <input type="password"
+                                   name="password"
+                                   id="accountPassword"
+                                   minlength="12"
+                                   autocomplete="new-password"
+                                   required>
+
+                        </div>
+
+                        <div class="am-field">
+
+                            <label>Confirm Password *</label>
+
+                            <input type="password"
+                                   name="confirm_password"
+                                   id="confirmPassword"
+                                   minlength="12"
+                                   autocomplete="new-password"
+                                   required>
+
+                        </div>
+
+                        <div class="am-field">
+
+                            <button type="button"
+                                    class="am-btn"
+                                    onclick="generatePassword()">
+
+                                Generate Strong Password
+
+                            </button>
+
+                            <button type="button"
+                                    class="am-btn am-gray"
+                                    onclick="togglePassword()">
+
+                                Show / Hide Password
+
+                            </button>
+
+                        </div>
+
+                        <div class="am-field am-full">
+
+                            <label>
+
+                                <input type="checkbox"
+                                       name="force_password_change"
+                                       value="yes"
+                                       checked
+                                       style="width:auto;">
+
+                                Require password change on first login
+
+                            </label>
+
+                        </div>
+
+                    </div>
+
+                    <!-- DASHBOARD ACCESS -->
+
+                    <h4>9. Role-Based Dashboard Access</h4>
+
+                    <div class="am-note" id="roleDescription"></div>
+
+                    <!-- REMARKS -->
+
+                    <h4>10. Additional Information</h4>
+
+                    <div class="am-field">
+
+                        <label>Admin Remarks</label>
+
+                        <textarea name="remarks"
+                                  rows="4"></textarea>
+
+                    </div>
+
+                    <!-- SAVE BUTTON -->
+
+                    <div class="am-actions">
+
+                        <button type="submit"
+                                class="am-btn am-green"
+                                id="saveButton">
+
+                            Create Account
+
+                        </button>
+
+                        <button type="button"
+                                class="am-btn am-gray"
+                                onclick="resetAuthorityForm()">
+
+                            Reset Form
+
+                        </button>
+
+                        <button type="button"
+                                class="am-btn am-red"
+                                onclick="showRecords('')">
+
+                            Cancel
+
+                        </button>
+
+                    </div>
+
+                    <div id="formMessage"></div>
+
+                </form>
+
+            </section>
+
+            <!-- VIEW ALL ACCOUNTS -->
+
+            <section id="recordsSection" hidden>
+
+                <h3>View & Edit Authority Accounts</h3>
+
+                <div class="am-grid">
+
+                    <div class="am-field">
+
+                        <label>Search Account</label>
+
+                        <input id="searchAccount"
+                               placeholder="Name, ID, username..."
+                               oninput="renderAccounts()">
+
+                    </div>
+
+                    <div class="am-field">
+
+                        <label>Filter by Role</label>
+
+                        <select id="filterRole"
+                                onchange="renderAccounts()">
+
+                            <option value="">All Roles</option>
+
+                            <option value="principal">
+                                Principal
+                            </option>
+
+                            <option value="chairman">
+                                Chairman
+                            </option>
+
+                            <option value="exam_controller">
+                                Examination Controller
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="am-field">
+
+                        <label>Filter by Status</label>
+
+                        <select id="filterStatus"
+                                onchange="renderAccounts()">
+
+                            <option value="">All Status</option>
+                            <option value="active">Active</option>
+                            <option value="inactive">Inactive</option>
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+                <div class="am-table-wrap">
+
+                    <table class="am-table">
+
+                        <thead>
+
+                            <tr>
+                                <th>Sl.</th>
+                                <th>Authority ID</th>
+                                <th>Full Name</th>
+                                <th>Role</th>
+                                <th>Mobile</th>
+                                <th>Email</th>
+                                <th>Username</th>
+                                <th>Joining Date</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody id="accountTable"></tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+            <!-- VIEW PROFILE -->
+
+            <section id="profileSection" hidden>
+
+                <h3>Authority Profile</h3>
+
+                <div id="profileDetails"></div>
+
+                <div class="am-actions">
+
+                    <button type="button"
+                            class="am-btn am-gray"
+                            onclick="showRecords('')">
+
+                        Back to Accounts
+
+                    </button>
+
+                </div>
+
+            </section>
+
+            <!-- RESET PASSWORD -->
+
+            <section id="passwordSection" hidden>
+
+                <h3>Reset Authority Login Password</h3>
+
+                <form onsubmit="submitAction(event,'reset_password')">
+
+                    <div class="am-grid">
+
+                        <div class="am-field am-full">
+
+                            <label>Select Account *</label>
+
+                            <select name="record_id"
+                                    class="am-account-select"
+                                    required></select>
+
+                        </div>
+
+                        <div class="am-field">
+
+                            <label>New Temporary Password *</label>
+
+                            <input type="password"
+                                   name="password"
+                                   minlength="12"
+                                   autocomplete="new-password"
+                                   required>
+
+                        </div>
+
+                        <div class="am-field">
+
+                            <label>Confirm Password *</label>
+
+                            <input type="password"
+                                   name="confirm_password"
+                                   minlength="12"
+                                   autocomplete="new-password"
+                                   required>
+
+                        </div>
+
+                    </div>
+
+                    <div class="am-actions">
+
+                        <button type="submit"
+                                class="am-btn am-orange">
+
+                            Reset Password
+
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </section>
+
+            <!-- ACTIVATE / DEACTIVATE -->
+
+            <section id="statusSection" hidden>
+
+                <h3>Activate / Deactivate Account</h3>
+
+                <form onsubmit="submitAction(event,'update_status')">
+
+                    <div class="am-grid">
+
+                        <div class="am-field am-full">
+
+                            <label>Select Account *</label>
+
+                            <select name="record_id"
+                                    class="am-account-select"
+                                    required></select>
+
+                        </div>
+
+                        <div class="am-field">
+
+                            <label>Account Status *</label>
+
+                            <select name="status" required>
+
+                                <option value="active">Active</option>
+
+                                <option value="inactive">Inactive</option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="am-field am-full">
+
+                            <label>Reason</label>
+
+                            <textarea name="reason"
+                                      rows="4"></textarea>
+
+                        </div>
+
+                    </div>
+
+                    <div class="am-actions">
+
+                        <button type="submit"
+                                class="am-btn am-green">
+
+                            Update Account Status
+
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </section>
+
+        </main>
+
+    </div>
+
+</div>
+
+<!-- DATABASE DATA FROM FLASK -->
+
+<script type="application/json" id="authorityData">
+
+    {{ authority_accounts | default([]) | tojson }}
+
+</script>
+
+<script>
+
+let accounts = JSON.parse(
+    document.getElementById("authorityData").textContent
+);
+
+let photoURL = null;
+
+const roleNames = {
+    principal: "Principal",
+    chairman: "Chairman",
+    exam_controller: "Examination Controller"
+};
+
+const rolePrefixes = {
+    principal: "PRN",
+    chairman: "CHM",
+    exam_controller: "EXC"
+};
+
+const documentFields = [
+
+    ["Photograph", "photo_url"],
+    ["Signature", "signature_url"],
+    ["Identity Proof", "identity_proof_url"],
+    ["Qualification Certificate", "qualification_certificate_url"],
+    ["Experience Certificate", "experience_certificate_url"],
+    ["Appointment Letter", "appointment_letter_url"],
+    ["Resume / CV", "resume_url"],
+    ["Other Documents", "other_document_url"]
+
+];
+
+
+/* SAFE HTML */
+
+function escapeHTML(value) {
+
+    return String(value ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+
+}
+
+
+/* VALIDATE DOCUMENT URL */
+
+function safeDocumentURL(value) {
+
+    if (!value) return null;
+
+    try {
+
+        const url = new URL(value, location.origin);
+
+        if (
+            url.origin === location.origin &&
+            ["http:", "https:"].includes(url.protocol)
+        ) {
+
+            return url.href;
+
+        }
+
+    } catch (error) {
+
+        return null;
+
+    }
+
+    return null;
+
+}
+
+
+/* SHOW SECTION WITHOUT PAGE RELOAD */
+
+function showSection(sectionId) {
+
+    [
+
+        "dashboardSection",
+        "createSection",
+        "recordsSection",
+        "profileSection",
+        "passwordSection",
+        "statusSection"
+
+    ].forEach(id => {
+
+        document.getElementById(id).hidden =
+            id !== sectionId;
+
+    });
+
+    if (window.innerWidth <= 800) {
+
+        document.getElementById("amMain")
+            .scrollIntoView({behavior: "smooth"});
+
+    }
+
+}
+
+
+/* DASHBOARD COUNTS */
+
+function openDashboard() {
+
+    showSection("dashboardSection");
+
+    document.getElementById("principalCount").textContent =
+        accounts.filter(a => a.role === "principal").length;
+
+    document.getElementById("chairmanCount").textContent =
+        accounts.filter(a => a.role === "chairman").length;
+
+    document.getElementById("examCount").textContent =
+        accounts.filter(a => a.role === "exam_controller").length;
+
+    document.getElementById("activeCount").textContent =
+        accounts.filter(a => a.status === "active").length;
+
+    document.getElementById("inactiveCount").textContent =
+        accounts.filter(a => a.status === "inactive").length;
+
+    document.getElementById("totalCount").textContent =
+        accounts.length;
+
+}
+
+
+/* CREATE NEW ACCOUNT */
+
+function openCreate(role) {
+
+    const form = document.getElementById("authorityForm");
+
+    form.reset();
+
+    document.getElementById("formAction").value = "add";
+
+    document.getElementById("recordId").value = "";
+
+    document.getElementById("authorityRole").value = role;
+
+    const password = document.getElementById("accountPassword");
+
+    const confirmPassword =
+        document.getElementById("confirmPassword");
+
+    password.required = true;
+    confirmPassword.required = true;
+
+    password.type = "password";
+    confirmPassword.type = "password";
+
+    password.placeholder = "Minimum 12 characters";
+    confirmPassword.placeholder = "Confirm password";
+
+    if (photoURL) {
+
+        URL.revokeObjectURL(photoURL);
+        photoURL = null;
+
+    }
+
+    const preview = document.getElementById("photoPreview");
+
+    preview.hidden = true;
+    preview.removeAttribute("src");
+
+    document.getElementById(
+        "existingDocumentsSection"
+    ).hidden = true;
+
+    document.getElementById("formMessage").textContent = "";
+
+    document.getElementById("designation").value =
+        roleNames[role];
+
+    showSection("createSection");
+
+    changeRole();
+
+}
+
+
+/* CHANGE ROLE */
+
+function changeRole() {
+
+    const role =
+        document.getElementById("authorityRole").value;
+
+    const editing =
+        document.getElementById("formAction").value === "edit";
+
+    const title = roleNames[role];
+
+    document.getElementById("formTitle").textContent =
+        (editing ? "Edit " : "Create ") + title + " Account";
+
+    document.getElementById("saveButton").textContent =
+        editing ? "Save All Updated Details" : "Create " + title;
+
+    document.getElementById("employeeId").placeholder =
+        rolePrefixes[role] + "001";
+
+    if (!editing) {
+
+        document.getElementById("designation").value = title;
+
+    }
+
+    const examSection = document.getElementById("examFields");
+
+    const isExamController = role === "exam_controller";
+
+    examSection.hidden = !isExamController;
+
+    examSection.querySelectorAll("input,select,textarea")
+        .forEach(field => {
+
+            field.disabled = !isExamController;
+
+        });
+
+    const permissions = {
+
+        principal: [
+
+            "Student Admission Management",
+            "Academic Management",
+            "Student Management",
+            "Teacher Duty and Timetable",
+            "School Notice Management",
+            "Academic Reports",
+            "Examination Result Review"
+
+        ],
+
+        chairman: [
+
+            "School Administration Overview",
+            "Financial Reports",
+            "School Development Management",
+            "Principal Performance Reports",
+            "Teacher Performance Reports",
+            "Admission and Student Statistics",
+            "School Performance Review"
+
+        ],
+
+        exam_controller: [
+
+            "Create Examination Schedule",
+            "Manage Examination Timetable",
+            "Create Online Examinations",
+            "Add MCQ Questions and Options",
+            "Add Descriptive Questions",
+            "Manage Question Bank",
+            "Generate Student Admit Cards",
+            "Manage Examination Attendance",
+            "Enter and Update Student Marks",
+            "Evaluate Descriptive Answers",
+            "Publish Examination Results",
+            "Generate PDF Marksheets",
+            "Generate Examination Reports"
+
+        ]
+
+    };
+
+    document.getElementById("roleDescription").innerHTML = `
+
+        <strong>${title} Dashboard Access</strong>
+
+        <ul>
+
+            ${permissions[role].map(item => `
+                <li>${escapeHTML(item)}</li>
+            `).join("")}
+
+        </ul>
+
+    `;
+
+}
+
+
+/* PHOTOGRAPH PREVIEW */
+
+function previewPhoto(event) {
+
+    const file = event.target.files[0];
+
+    const preview = document.getElementById("photoPreview");
+
+    if (photoURL) {
+
+        URL.revokeObjectURL(photoURL);
+        photoURL = null;
+
+    }
+
+    if (!file) {
+
+        preview.hidden = true;
+        return;
+
+    }
+
+    if (!["image/jpeg", "image/png"].includes(file.type)) {
+
+        alert("Select a JPG or PNG photograph.");
+
+        event.target.value = "";
+        preview.hidden = true;
+
+        return;
+
+    }
+
+    photoURL = URL.createObjectURL(file);
+
+    preview.src = photoURL;
+    preview.hidden = false;
+
+}
+
+
+/* GENERATE RANDOM PASSWORD */
+
+function generatePassword() {
+
+    const bytes = new Uint8Array(18);
+
+    crypto.getRandomValues(bytes);
+
+    const password = Array.from(bytes)
+        .map(b => b.toString(16).padStart(2, "0"))
+        .join("");
+
+    document.getElementById("accountPassword").value =
+        password;
+
+    document.getElementById("confirmPassword").value =
+        password;
+
+}
+
+
+/* SHOW / HIDE PASSWORD */
+
+function togglePassword() {
+
+    const password =
+        document.getElementById("accountPassword");
+
+    const confirmPassword =
+        document.getElementById("confirmPassword");
+
+    const type =
+        password.type === "password" ? "text" : "password";
+
+    password.type = type;
+
+    confirmPassword.type = type;
+
+}
+
+
+/* SHOW ACCOUNT LIST */
+
+function showRecords(role = "") {
+
+    showSection("recordsSection");
+
+    document.getElementById("filterRole").value = role;
+
+    document.getElementById("searchAccount").value = "";
+
+    document.getElementById("filterStatus").value = "";
+
+    renderAccounts();
+
+}
+
+
+/* RENDER ACCOUNT TABLE */
+
+function renderAccounts() {
+
+    const search =
+        document.getElementById("searchAccount")
+            .value.toLowerCase().trim();
+
+    const role =
+        document.getElementById("filterRole").value;
+
+    const status =
+        document.getElementById("filterStatus").value;
+
+    const filtered = accounts.filter(account => {
+
+        const text = [
+
+            account.employee_id,
+            account.full_name,
+            account.username,
+            account.mobile,
+            account.email
+
+        ].join(" ").toLowerCase();
+
+        return text.includes(search) &&
+            (!role || account.role === role) &&
+            (!status || account.status === status);
+
+    });
+
+    document.getElementById("accountTable").innerHTML =
+
+        filtered.length
+
+        ? filtered.map((account, index) => `
+
+            <tr>
+
+                <td>${index + 1}</td>
+
+                <td>${escapeHTML(account.employee_id)}</td>
+
+                <td>${escapeHTML(account.full_name)}</td>
+
+                <td>${escapeHTML(roleNames[account.role])}</td>
+
+                <td>${escapeHTML(account.mobile)}</td>
+
+                <td>${escapeHTML(account.email)}</td>
+
+                <td>${escapeHTML(account.username)}</td>
+
+                <td>${escapeHTML(account.joining_date)}</td>
+
+                <td>${escapeHTML(account.status)}</td>
+
+                <td>
+
+                    <button type="button"
+                            class="am-btn"
+                            onclick="viewProfile(${accounts.indexOf(account)})">
+
+                        View
+
+                    </button>
+
+                    <button type="button"
+                            class="am-btn am-orange"
+                            onclick="editAccount(${accounts.indexOf(account)})">
+
+                        Edit All Details
+
+                    </button>
+
+                </td>
+
+            </tr>
+
+        `).join("")
+
+        : `
+
+            <tr>
+
+                <td colspan="10" style="text-align:center;">
+
+                    No registered accounts found.
+
+                </td>
+
+            </tr>
+
+        `;
+
+}
+
+
+/* EDIT ALL ACCOUNT DATA */
+
+function editAccount(index) {
+
+    const account = accounts[index];
+
+    if (!account) {
+
+        alert("Account not found.");
+        return;
+
+    }
+
+    openCreate(account.role);
+
+    const form = document.getElementById("authorityForm");
+
+    document.getElementById("formAction").value = "edit";
+
+    document.getElementById("recordId").value = account.id;
+
+    // Load every editable form field
+
+    Array.from(form.elements).forEach(field => {
+
+        if (!field.name) return;
+
+        if (
+            ["file", "password", "hidden", "checkbox",
+             "button", "submit"].includes(field.type)
+        ) return;
+
+        if (
+            Object.prototype.hasOwnProperty.call(
+                account, field.name
+            )
+        ) {
+
+            field.value = account[field.name] ?? "";
+
+        }
+
+    });
+
+    // Role can also be edited
+
+    document.getElementById("authorityRole").value =
+        account.role;
+
+    // Existing passwords are never displayed
+
+    const password =
+        document.getElementById("accountPassword");
+
+    const confirmPassword =
+        document.getElementById("confirmPassword");
+
+    password.value = "";
+    confirmPassword.value = "";
+
+    password.required = false;
+    confirmPassword.required = false;
+
+    password.placeholder =
+        "Leave blank to retain current password";
+
+    confirmPassword.placeholder =
+        "Confirm new password";
+
+    form.elements.force_password_change.checked =
+
+        [true, 1, "1", "yes", "true"].includes(
+            account.force_password_change
+        );
+
+    // Display existing photograph
+
+    const photo = safeDocumentURL(account.photo_url);
+
+    if (photo) {
+
+        const preview =
+            document.getElementById("photoPreview");
+
+        preview.src = photo;
+        preview.hidden = false;
+
+    }
+
+    // Display existing documents
+
+    showExistingDocuments(account);
+
+    changeRole();
+
+    document.getElementById("saveButton").textContent =
+        "Save All Updated Details";
+
+    const message = document.getElementById("formMessage");
+
+    message.className = "am-note";
+
+    message.textContent =
+        "Editing account: " + account.full_name;
+
+    showSection("createSection");
+
+}
+
+
+/* RESET FORM */
+
+function resetAuthorityForm() {
+
+    const editing =
+        document.getElementById("formAction").value === "edit";
+
+    if (editing) {
+
+        const id =
+            document.getElementById("recordId").value;
+
+        const index = accounts.findIndex(
+            a => String(a.id) === String(id)
+        );
+
+        if (index !== -1) {
+
+            editAccount(index);
+
+        }
+
+    } else {
+
+        openCreate(
+            document.getElementById("authorityRole").value
+        );
+
+    }
+
+}
+
+
+/* SHOW EXISTING DOCUMENTS */
+
+function showExistingDocuments(account) {
+
+    const table =
+        document.getElementById("existingDocuments");
+
+    table.replaceChildren();
+
+    documentFields.forEach(([name, key]) => {
+
+        const row = table.insertRow();
+
+        row.insertCell().textContent = name;
+
+        const url = safeDocumentURL(account[key]);
+
+        row.insertCell().textContent =
+            url ? "Uploaded" : "Not Available";
+
+        const action = row.insertCell();
+
+        if (url) {
+
+            const link = document.createElement("a");
+
+            link.href = url;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+
+            link.className = "am-btn";
+
+            link.textContent = "View Document";
+
+            action.appendChild(link);
+
+        } else {
+
+            action.textContent = "No Document";
+
+        }
+
+    });
+
+    document.getElementById(
+        "existingDocumentsSection"
+    ).hidden = false;
+
+}
+
+
+/* VIEW COMPLETE PROFILE */
+
+function viewProfile(index) {
+
+    const account = accounts[index];
+
+    if (!account) return;
+
+    const fields = [
+
+        ["Authority ID", "employee_id"],
+        ["Full Name", "full_name"],
+        ["Father's Name", "father_name"],
+        ["Mother's Name", "mother_name"],
+        ["Gender", "gender"],
+        ["Date of Birth", "dob"],
+        ["Blood Group", "blood_group"],
+        ["Nationality", "nationality"],
+        ["Marital Status", "marital_status"],
+        ["Mobile", "mobile"],
+        ["Alternate Mobile", "alternate_mobile"],
+        ["Emergency Contact", "emergency_contact"],
+        ["Email", "email"],
+        ["Permanent Address", "permanent_address"],
+        ["Current Address", "current_address"],
+        ["District", "district"],
+        ["State", "state"],
+        ["PIN Code", "pincode"],
+        ["Qualification", "qualification"],
+        ["University", "university"],
+        ["Specialization", "specialization"],
+        ["Experience", "experience"],
+        ["Previous Institution", "previous_institution"],
+        ["Previous Designation", "previous_designation"],
+        ["Achievements", "achievements"],
+        ["Designation", "designation"],
+        ["Appointment Date", "appointment_date"],
+        ["Joining Date", "joining_date"],
+        ["Appointment Number", "appointment_number"],
+        ["Employment Type", "employment_type"],
+        ["Salary / Honorarium", "salary"],
+        ["Term End Date", "term_end_date"],
+        ["Username", "username"],
+        ["Account Status", "status"],
+        ["Admin Remarks", "remarks"]
+
+    ];
+
+    if (account.role === "exam_controller") {
+
+        fields.push(
+
+            ["Examination Department", "exam_department"],
+            ["Examination Experience", "exam_experience"],
+            ["Board Experience", "board_experience"],
+            ["Previous Examination Role", "previous_exam_role"],
+            ["Examination Responsibilities", "exam_responsibilities"]
+
+        );
+
+    }
+
+    document.getElementById("profileDetails").innerHTML = `
+
+        <h4>${escapeHTML(account.full_name)}</h4>
+
+        <p>${escapeHTML(roleNames[account.role])}</p>
+
+        <div class="am-table-wrap">
+
+            <table class="am-table">
+
+                ${fields.map(([label,key]) => `
+
+                    <tr>
+
+                        <th>${escapeHTML(label)}</th>
+
+                        <td style="white-space:normal;">
+
+                            ${escapeHTML(account[key] ?? "Not Provided")}
+
+                        </td>
+
+                    </tr>
+
+                `).join("")}
+
+            </table>
+
+        </div>
+
+        <div class="am-actions">
+
+            <button type="button"
+                    class="am-btn am-orange"
+                    onclick="editAccount(${index})">
+
+                Edit All Information & Documents
+
+            </button>
+
+        </div>
+
+    `;
+
+    showSection("profileSection");
+
+}
+
+
+/* ACCOUNT SELECTION DROPDOWN */
+
+function fillAccountSelect() {
+
+    document.querySelectorAll(".am-account-select")
+        .forEach(select => {
+
+            select.innerHTML = `
+
+                <option value="">Select Account</option>
+
+                ${accounts.map(account => `
+
+                    <option value="${escapeHTML(account.id)}">
+
+                        ${escapeHTML(account.employee_id)} -
+                        ${escapeHTML(account.full_name)} -
+                        ${escapeHTML(roleNames[account.role])}
+
+                    </option>
+
+                `).join("")}
+
+            `;
+
+        });
+
+}
+
+
+/* OPEN RESET PASSWORD */
+
+function openPasswordReset() {
+
+    showSection("passwordSection");
+
+    document.querySelector(
+        "#passwordSection form"
+    ).reset();
+
+    fillAccountSelect();
+
+}
+
+
+/* OPEN ACCOUNT STATUS */
+
+function openStatus() {
+
+    showSection("statusSection");
+
+    document.querySelector(
+        "#statusSection form"
+    ).reset();
+
+    fillAccountSelect();
+
+}
+
+
+/* SEND DATA TO FLASK */
+
+async function sendRequest(data) {
+
+    const headers = {};
+
+    const csrf = document.querySelector(
+        'meta[name="csrf-token"]'
+    );
+
+    if (csrf) {
+
+        headers["X-CSRFToken"] = csrf.content;
+
+    }
+
+    const response = await fetch(
+
+        "/admin/authority_management/action",
+
+        {
+
+            method: "POST",
+
+            body: data,
+
+            headers: headers,
+
+            credentials: "same-origin"
+
+        }
+
+    );
+
+    if (!response.ok) {
+
+        throw new Error(
+            "Backend request failed. HTTP " + response.status
+        );
+
+    }
+
+    const result = await response.json();
+
+    if (!result.success) {
+
+        throw new Error(
+            result.message || "Operation failed."
+        );
+
+    }
+
+    if (Array.isArray(result.accounts)) {
+
+        accounts = result.accounts;
+
+    }
+
+    return result;
+
+}
+
+
+/* SAVE OR UPDATE ACCOUNT */
+
+async function saveAccount(event) {
+
+    event.preventDefault();
+
+    const form = event.target;
+
+    const data = new FormData(form);
+
+    const password = data.get("password");
+
+    const confirmPassword = data.get("confirm_password");
+
+    if (password !== confirmPassword) {
+
+        alert("Passwords do not match.");
+        return;
+
+    }
+
+    const editing = data.get("action") === "edit";
+
+    if (!editing && !password) {
+
+        alert("Please create a password.");
+        return;
+
+    }
+
+    if (password && password.length < 12) {
+
+        alert("Password must contain at least 12 characters.");
+        return;
+
+    }
+
+    // Retain existing password if blank during editing
+
+    if (editing && !password) {
+
+        data.delete("password");
+        data.delete("confirm_password");
+
+    }
+
+    // Explicitly submit checkbox status
+
+    data.set(
+
+        "force_password_change",
+
+        form.elements.force_password_change.checked
+            ? "yes"
+            : "no"
+
+    );
+
+    // Do not replace existing documents with empty uploads
+
+    for (const [key, value] of Array.from(data.entries())) {
+
+        if (value instanceof File && !value.name) {
+
+            data.delete(key);
+
+        }
+
+    }
+
+    // Confirm changes to privileged roles
+
+    if (editing) {
+
+        const previous = accounts.find(
+
+            a => String(a.id) === String(data.get("record_id"))
+
+        );
+
+        if (
+            previous &&
+            previous.role !== data.get("role")
+        ) {
+
+            if (!confirm(
+                "Changing this role changes dashboard access. Continue?"
+            )) return;
+
+        }
+
+    }
+
+    const button = document.getElementById("saveButton");
+
+    const message = document.getElementById("formMessage");
+
+    button.disabled = true;
+
+    try {
+
+        const result = await sendRequest(data);
+
+        form.elements.password.value = "";
+
+        form.elements.confirm_password.value = "";
+
+        alert(
+
+            result.message ||
+
+            (editing
+                ? "Account updated successfully."
+                : "Account created successfully.")
+
+        );
+
+        showRecords(data.get("role"));
+
+    } catch (error) {
+
+        message.className = "am-error";
+
+        message.textContent = error.message;
+
+    } finally {
+
+        button.disabled = false;
+
+    }
+
+}
+
+
+/* PASSWORD RESET AND STATUS UPDATE */
+
+async function submitAction(event, action) {
+
+    event.preventDefault();
+
+    const form = event.target;
+
+    const data = new FormData(form);
+
+    data.set("action", action);
+
+    if (action === "reset_password") {
+
+        if (
+            data.get("password") !==
+            data.get("confirm_password")
+        ) {
+
+            alert("Passwords do not match.");
+            return;
+
+        }
+
+        data.set("force_password_change", "yes");
+
+    }
+
+    if (!confirm("Confirm this account update?")) {
+
+        return;
+
+    }
+
+    const button = form.querySelector(
+        'button[type="submit"]'
+    );
+
+    button.disabled = true;
+
+    try {
+
+        const result = await sendRequest(data);
+
+        alert(
+            result.message || "Account updated successfully."
+        );
+
+        form.reset();
+
+        showRecords("");
+
+    } catch (error) {
+
+        alert(error.message);
+
+    } finally {
+
+        button.disabled = false;
+
+    }
+
+}
+
+
+/* ACTIVE SIDEBAR BUTTON */
+
+document.querySelectorAll(".am-menu").forEach(button => {
+
+    button.addEventListener("click", function() {
+
+        document.querySelectorAll(".am-menu")
+            .forEach(b => b.classList.remove("active"));
+
+        this.classList.add("active");
+
+    });
+
+});
+
+
+/* DEFAULT DASHBOARD */
+
+openDashboard();
+
+document.querySelector(".am-menu").classList.add("active");
+
+</script>
+{% endblock %}
+

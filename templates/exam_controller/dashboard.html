@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% block title %}Exam Controller Panel - {{ site.school_name }}{% endblock %}
+{% block content %}
+<div class="portal-card p-4">
+    <h4 class="fw-bold text-navy mb-3"><i class="fa-solid fa-file-pen me-2 text-info"></i>Exam Controller & Online Examination Panel</h4>
+
+    <h6 class="fw-bold text-navy">Create New Online Exam</h6>
+    <form method="POST" class="row g-2 border rounded p-3 bg-light mb-4">
+        <input type="hidden" name="action" value="create_exam">
+        <div class="col-md-4"><input type="text" name="exam_name" class="form-control form-control-sm" placeholder="Exam Name (e.g. Annual Exam 2026)" required></div>
+        <div class="col-md-2">
+            <select name="class_id" class="form-select form-select-sm">
+                {% for c in classes %}<option value="{{ c.id }}">{{ c.class_name }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <select name="subject_id" class="form-select form-select-sm">
+                {% for s in subjects %}<option value="{{ s.id }}">{{ s.subject_name }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2"><input type="number" name="duration_mins" class="form-control form-control-sm" value="30" placeholder="Mins"></div>
+        <div class="col-md-2"><input type="number" name="total_marks" class="form-control form-control-sm" value="100" placeholder="Total Marks"></div>
+        <div class="col-md-2"><input type="number" name="passing_marks" class="form-control form-control-sm" value="33" placeholder="Pass Marks"></div>
+        <div class="col-md-2"><input type="date" name="exam_date" class="form-control form-control-sm" value="2026-12-15"></div>
+        <div class="col-md-2"><input type="text" name="start_time" class="form-control form-control-sm" value="10:00"></div>
+        <div class="col-md-6"><input type="text" name="instructions" class="form-control form-control-sm" placeholder="Exam instructions"></div>
+        <div class="col-12"><button type="submit" class="btn btn-sm btn-navy fw-semibold">+ Create Exam</button></div>
+    </form>
+
+    <h6 class="fw-bold text-navy">Add Question (MCQ [Auto-Graded] or Question & Answer [Manual])</h6>
+    <form method="POST" class="row g-2 border rounded p-3 bg-light mb-4">
+        <input type="hidden" name="action" value="add_question">
+        <div class="col-md-4">
+            <select name="exam_id" class="form-select form-select-sm">
+                {% for ex in exams %}<option value="{{ ex.id }}">{{ ex.exam_name }} ({{ ex.class_name }})</option>{% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <select name="q_type" id="qTypeSelect" class="form-select form-select-sm" onchange="toggleQFields()">
+                <option value="MCQ">MCQ (Objective)</option>
+                <option value="QA">Question & Answer (Descriptive)</option>
+            </select>
+        </div>
+        <div class="col-md-2"><input type="number" name="marks" class="form-control form-control-sm" value="5" min="1" placeholder="Marks"></div>
+        <div class="col-md-3"><input type="number" step="0.5" name="negative_marks" class="form-control form-control-sm" value="0" placeholder="Neg Marks"></div>
+        <div class="col-12"><input type="text" name="question_text" class="form-control form-control-sm" placeholder="Enter question text" required></div>
+
+        <div id="mcqBox" class="row g-2 mt-0">
+            <div class="col-md-3"><input type="text" name="option_a" class="form-control form-control-sm" placeholder="Option A"></div>
+            <div class="col-md-3"><input type="text" name="option_b" class="form-control form-control-sm" placeholder="Option B"></div>
+            <div class="col-md-3"><input type="text" name="option_c" class="form-control form-control-sm" placeholder="Option C"></div>
+            <div class="col-md-3"><input type="text" name="option_d" class="form-control form-control-sm" placeholder="Option D"></div>
+            <div class="col-md-4">
+                <select name="correct_answer" class="form-select form-select-sm">
+                    <option value="A">Correct Answer: A</option>
+                    <option value="B">Correct Answer: B</option>
+                    <option value="C">Correct Answer: C</option>
+                    <option value="D">Correct Answer: D</option>
+                </select>
+            </div>
+        </div>
+
+        <div id="qaBox" class="col-12 d-none">
+            <input type="text" name="model_answer" class="form-control form-control-sm" placeholder="Model Answer (for reference during manual grading)">
+        </div>
+
+        <div class="col-12"><button type="submit" class="btn btn-sm btn-orange fw-semibold">+ Save Question</button></div>
+    </form>
+
+    <h6 class="fw-bold text-navy">Manage & Publish Exams</h6>
+    <div class="table-responsive mb-4">
+        <table class="table table-sm table-bordered small">
+            <thead class="table-light"><tr><th>Exam</th><th>Class</th><th>Subject</th><th>Questions</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody>
+                {% for ex in exams %}
+                    <tr>
+                        <td>{{ ex.exam_name }}</td>
+                        <td>{{ ex.class_name }}</td>
+                        <td>{{ ex.subject_name }}</td>
+                        <td>{{ ex.q_count }}</td>
+                        <td><span class="badge bg-secondary">{{ ex.status }}</span></td>
+                        <td>
+                            {% if ex.status == 'Draft' %}
+                                <form method="POST" class="d-inline">
+                                    <input type="hidden" name="action" value="publish_exam">
+                                    <input type="hidden" name="exam_id" value="{{ ex.id }}">
+                                    <button class="btn btn-xs btn-success py-0 px-2">Publish Exam</button>
+                                </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <h6 class="fw-bold text-navy">Student Submissions & Evaluation</h6>
+    {% for att in attempts %}
+        <div class="border rounded p-3 mb-3 bg-light small">
+            <div class="d-flex justify-content-between flex-wrap">
+                <div>
+                    <strong>{{ att.student_name }}</strong> ({{ att.admission_no }}) — {{ att.exam_name }}
+                </div>
+                <div>
+                    MCQ: <strong>{{ att.mcq_score }}</strong> | Desc: <strong>{{ att.descriptive_score }}</strong> | Total: <strong>{{ att.total_score }}/{{ att.total_marks }}</strong> |
+                    <span class="badge bg-{{ 'success' if att.eval_status == 'Evaluated' else 'warning text-dark' }}">{{ att.eval_status }}</span>
+                </div>
+            </div>
+            <form method="POST" class="mt-2">
+                <input type="hidden" name="action" value="grade_attempt">
+                <input type="hidden" name="attempt_id" value="{{ att.id }}">
+                {% for qd in qa_by_attempt.get(att.id, []) %}
+                    <div class="border rounded p-2 bg-white mb-2">
+                        <div><strong>Q&A:</strong> {{ qd.question_text }} (Max: {{ qd.max_marks }})</div>
+                        <div class="text-primary"><strong>Student Answer:</strong> {{ qd.student_response or '(No answer)' }}</div>
+                        <div class="text-muted"><strong>Model Answer:</strong> {{ qd.model_answer or 'N/A' }}</div>
+                        <div class="mt-1 d-flex align-items-center gap-2">
+                            <label>Award Marks:</label>
+                            <input type="number" step="0.5" min="0" max="{{ qd.max_marks }}" name="score_{{ qd.id }}" value="{{ qd.marks_awarded or 0 }}" class="form-control form-control-sm w-auto">
+                        </div>
+                    </div>
+                {% endfor %}
+                <button type="submit" class="btn btn-sm btn-navy">Save Evaluation & Calculate Score</button>
+            </form>
+        </div>
+    {% else %}
+        <p class="text-muted small">No student submissions yet.</p>
+    {% endfor %}
+
+    {% set any_pending = attempts | selectattr('eval_status', 'ne', 'Evaluated') | list | length %}
+    {% for ex in exams %}
+        {% if ex.status == 'Published' %}
+            <form method="POST" class="d-inline">
+                <input type="hidden" name="action" value="publish_results_ctrl">
+                <input type="hidden" name="exam_id" value="{{ ex.id }}">
+                <button type="submit" class="btn btn-sm btn-success" {% if any_pending > 0 %}disabled{% endif %}>
+                    Publish All Results ({{ ex.exam_name }})
+                </button>
+            </form>
+        {% endif %}
+    {% endfor %}
+</div>
+{% endblock %}

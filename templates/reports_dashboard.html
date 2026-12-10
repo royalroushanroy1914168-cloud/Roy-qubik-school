@@ -1,0 +1,585 @@
+{% extends "base.html" %}
+
+{% block title %}Reports & Analytics - {{ site.school_name if site and site.school_name else 'Discovery Modern School' }}{% endblock %}
+
+{% block extra_css %}
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<style>
+.report-banner {
+    background: #142b52;
+    color: white;
+    padding: 20px 24px;
+    border-bottom: 4px solid #d5ad53;
+    border-radius: 12px;
+}
+.report-card, .report-view {
+    background: white;
+    border: 1px solid #e5e9f0;
+    border-radius: 13px;
+    padding: 20px;
+    height: 100%;
+}
+.report-card:hover {
+    box-shadow: 0 5px 18px #142b5220;
+    transform: translateY(-3px);
+    transition: .2s;
+}
+.report-icon {
+    background: #edf2fa;
+    color: #142b52;
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    font-size: 22px;
+    margin-bottom: 14px;
+}
+.report-card h5 {
+    font-size: 17px;
+    color: #142b52;
+    font-weight: bold;
+}
+.report-card p {
+    font-size: 13px;
+    color: #718096;
+    min-height: 38px;
+}
+.btn-report {
+    background: #142b52;
+    color: white;
+    width: 100%;
+}
+.btn-report:hover {
+    background: #d5ad53;
+    color: #142b52;
+}
+.report-view {
+    display: none;
+}
+#reportTable thead th {
+    background: #142b52;
+    color: white;
+}
+</style>
+{% endblock %}
+
+{% block home_sections %}{% endblock %}
+
+{% block content %}
+<div class="py-2">
+    <div class="report-banner mb-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div>
+            <h4 class="fw-bold mb-1"><i class="bi bi-bar-chart-line"></i> Reports &amp; Analytics</h4>
+            <p class="mb-0 small">Principal &amp; School Dashboard <span class="badge bg-warning text-dark ms-2">Live Admission &amp; Fee Sync</span></p>
+        </div>
+        <div class="d-flex flex-wrap gap-2 d-print-none">
+            <button type="button" class="btn btn-sm btn-warning fw-semibold" data-bs-toggle="modal" data-bs-target="#admissionModal">
+                <i class="bi bi-person-plus-fill"></i> New Admission
+            </button>
+            <button type="button" class="btn btn-sm btn-success fw-semibold" data-bs-toggle="modal" data-bs-target="#feeModal">
+                <i class="bi bi-cash-coin"></i> Record Fee Payment
+            </button>
+            <button type="button" class="btn btn-sm btn-light" onclick="showDashboard()">Dashboard</button>
+        </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="dashboard">
+        <h6 class="fw-bold text-primary mb-3">School Reports</h6>
+        <div class="row g-3" id="reportCards"></div>
+    </div>
+
+    <!-- REPORT VIEW -->
+    <div id="reportView" class="report-view">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+            <h5 class="fw-bold text-primary mb-0" id="reportTitle"></h5>
+            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="showDashboard()">
+                <i class="bi bi-arrow-left"></i> Back
+            </button>
+        </div>
+
+        <div class="row g-2 mb-3 d-print-none">
+            <div class="col-md-3">
+                <label class="form-label small">Start Date</label>
+                <input type="date" class="form-control form-control-sm" id="startDate">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small">End Date</label>
+                <input type="date" class="form-control form-control-sm" id="endDate">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small">Class</label>
+                <select class="form-select form-select-sm" id="classFilter">
+                    <option value="">All Classes</option>
+                    <option>Nursery</option><option>LKG</option><option>UKG</option>
+                    <option>1</option><option>2</option><option>3</option>
+                    <option>4</option><option>5</option><option>6</option>
+                    <option>7</option><option>8</option><option>9</option>
+                    <option>10</option><option>11</option><option>12</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex align-items-end">
+                <button type="button" class="btn btn-sm btn-primary w-100" onclick="filterReport()">Apply Filter</button>
+            </div>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2 mb-3 d-print-none">
+            <button type="button" class="btn btn-sm btn-success" onclick="downloadExcel()"><i class="bi bi-file-excel"></i> Excel</button>
+            <button type="button" class="btn btn-sm btn-danger" onclick="window.print()"><i class="bi bi-file-pdf"></i> Print / Save PDF</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="resetFilter()">Reset</button>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover table-sm" id="reportTable">
+                <thead></thead>
+                <tbody></tbody>
+            </table>
+        </div>
+        <p class="text-muted small mb-0" id="recordCount"></p>
+    </div>
+</div>
+
+<!-- ADMISSION MODAL -->
+<div class="modal fade d-print-none" id="admissionModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header" style="background:#142b52;color:white">
+                <h5 class="modal-title"><i class="bi bi-person-plus"></i> Student Admission Entry</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="admissionForm" onsubmit="handleAdmissionSubmit(event)">
+                <div class="modal-body row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Student Name</label>
+                        <input type="text" class="form-control" id="admName" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Gender</label>
+                        <select class="form-select" id="admGender" required>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Class</label>
+                        <select class="form-select" id="admClass" required>
+                            <option>Nursery</option><option>LKG</option><option>UKG</option>
+                            <option>1</option><option>2</option><option>3</option>
+                            <option>4</option><option>5</option><option>6</option>
+                            <option>7</option><option>8</option><option>9</option>
+                            <option>10</option><option>11</option><option>12</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Section</label>
+                        <select class="form-select" id="admSection" required>
+                            <option>A</option><option>B</option><option>C</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Admission Date</label>
+                        <input type="date" class="form-control" id="admDate" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Initial Fee Paid (₹)</label>
+                        <input type="number" class="form-control" id="admFee" min="0" value="0">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save &amp; Update Reports</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- FEE PAYMENT MODAL -->
+<div class="modal fade d-print-none" id="feeModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header" style="background:#142b52;color:white">
+                <h5 class="modal-title"><i class="bi bi-cash-coin"></i> Record Fee Payment</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="feeForm" onsubmit="handleFeeSubmit(event)">
+                <div class="modal-body row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Student / Receipt Ref</label>
+                        <input type="text" class="form-control" id="feeStudent" placeholder="e.g. Aarav / ADM-01" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Class</label>
+                        <select class="form-select" id="feeClass" required>
+                            <option>Nursery</option><option>LKG</option><option>UKG</option>
+                            <option>1</option><option>2</option><option>3</option>
+                            <option>4</option><option>5</option><option>6</option>
+                            <option>7</option><option>8</option><option>9</option>
+                            <option>10</option><option>11</option><option>12</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Payment Date</label>
+                        <input type="date" class="form-control" id="feeDate" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Amount Paid (₹)</label>
+                        <input type="number" class="form-control" id="feeAmount" min="1" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-success">Record Payment &amp; Update</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const STORAGE_KEY = "sms_live_records_v1";
+const channel = ("BroadcastChannel" in window) ? new BroadcastChannel("sms_reports_sync") : null;
+
+const reports = [
+{key:"strength",title:"Student Strength Report",icon:"people",desc:"Class-wise and section-wise student count."},
+{key:"attendance",title:"Class-wise Attendance",icon:"calendar-check",desc:"Present and absent student details."},
+{key:"teacher",title:"Teacher Attendance",icon:"person-check",desc:"Teacher attendance records."},
+{key:"fees",title:"Monthly Fee Collection",icon:"cash-stack",desc:"Monthly fee collection records."},
+{key:"exam",title:"Examination Performance",icon:"mortarboard",desc:"Class and subject examination results."},
+{key:"admission",title:"Admission Statistics",icon:"person-plus",desc:"Monthly new admission records."},
+{key:"dropout",title:"Student Dropout Report",icon:"person-dash",desc:"Withdrawn student records."},
+{key:"download",title:"Download Reports",icon:"file-earmark-arrow-down",desc:"View and export school reports."}
+];
+
+const baseData = {
+strength:[
+["Nursery","A",32,17,15],["LKG","A",28,14,14],
+["UKG","A",30,16,14],["1","A",35,19,16],
+["2","A",33,18,15],["3","A",31,16,15]
+],
+attendance:[
+["Nursery","A","01-12-2026",32,30,2],
+["LKG","A","01-12-2026",28,26,2],
+["UKG","A","01-12-2026",30,29,1],
+["1","A","01-12-2026",35,33,2]
+],
+teacher:[
+["Anita Sharma","01-12-2026","Present"],
+["Rahul Kumar","01-12-2026","Present"],
+["Priya Singh","01-12-2026","Absent"]
+],
+fees:[
+["October 2026",125,125000],
+["November 2026",110,110000],
+["December 2026",95,95000]
+],
+exam:[
+["5","Mathematics","Annual Examination",78,100,78],
+["5","English","Annual Examination",82,100,82],
+["6","Science","Annual Examination",75,100,75]
+],
+admission:[
+["October 2026","Nursery",12],
+["November 2026","LKG",8],
+["December 2026","1",15]
+],
+dropout:[
+["STU1005","Amit Kumar","5","A","Withdrawn"],
+["STU1012","Ravi Singh","7","B","Withdrawn"]
+],
+download:[]
+};
+
+const headers = {
+strength:["Class","Section","Total Students","Male","Female"],
+attendance:["Class","Section","Date","Total","Present","Absent"],
+teacher:["Teacher","Date","Status"],
+fees:["Month","Payments","Total Collection"],
+exam:["Class","Subject","Examination","Average Marks","Out Of","Percentage"],
+admission:["Month","Class","New Admissions"],
+dropout:["Student ID","Student Name","Class","Section","Status"],
+download:["Information"]
+};
+
+const MONTH_NAMES = [
+"January","February","March","April","May","June",
+"July","August","September","October","November","December"
+];
+
+function formatMonthYear(isoDate) {
+const d = isoDate ? new Date(isoDate + "T00:00:00") : new Date();
+if (isNaN(d.getTime())) return "December 2026";
+return MONTH_NAMES[d.getMonth()] + " " + d.getFullYear();
+}
+
+function loadStore() {
+try {
+const raw = localStorage.getItem(STORAGE_KEY);
+if (raw) {
+const parsed = JSON.parse(raw);
+return {
+admissions: Array.isArray(parsed.admissions) ? parsed.admissions : [],
+payments: Array.isArray(parsed.payments) ? parsed.payments : []
+};
+}
+} catch (e) {}
+return { admissions: [], payments: [] };
+}
+
+function saveStore(store) {
+localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+if (channel) channel.postMessage({ type: "UPDATED", store });
+}
+
+function buildComputedData() {
+const store = loadStore();
+const computed = {
+strength: baseData.strength.map(r => [...r]),
+attendance: baseData.attendance.map(r => [...r]),
+teacher: baseData.teacher.map(r => [...r]),
+fees: baseData.fees.map(r => [...r]),
+exam: baseData.exam.map(r => [...r]),
+admission: baseData.admission.map(r => [...r]),
+dropout: baseData.dropout.map(r => [...r]),
+download: []
+};
+
+for (const adm of store.admissions) {
+const cls = String(adm.className || "").trim();
+const sec = String(adm.section || "A").trim();
+const isMale = adm.gender === "Male";
+const monthLabel = formatMonthYear(adm.date);
+
+let sRow = computed.strength.find(r => String(r[0]) === cls && String(r[1]) === sec);
+if (!sRow) {
+sRow = [cls, sec, 0, 0, 0];
+computed.strength.push(sRow);
+}
+sRow[2] = Number(sRow[2]) + 1;
+if (isMale) sRow[3] = Number(sRow[3]) + 1;
+else sRow[4] = Number(sRow[4]) + 1;
+
+let aRow = computed.admission.find(r => String(r[0]) === monthLabel && String(r[1]) === cls);
+if (!aRow) {
+aRow = [monthLabel, cls, 0];
+computed.admission.push(aRow);
+}
+aRow[2] = Number(aRow[2]) + 1;
+
+if (Number(adm.initialFee) > 0) {
+addFeeToReport(computed.fees, adm.date, Number(adm.initialFee));
+}
+}
+
+for (const pay of store.payments) {
+addFeeToReport(computed.fees, pay.date, Number(pay.amount));
+}
+
+return computed;
+}
+
+function addFeeToReport(feesRows, isoDate, amount) {
+if (!amount || amount <= 0) return;
+const monthLabel = formatMonthYear(isoDate);
+let fRow = feesRows.find(r => String(r[0]) === monthLabel);
+if (!fRow) {
+fRow = [monthLabel, 0, 0];
+feesRows.push(fRow);
+}
+fRow[1] = Number(fRow[1]) + 1;
+fRow[2] = Number(fRow[2]) + amount;
+}
+
+window.SchoolReportSync = {
+recordAdmission(record) {
+const store = loadStore();
+store.admissions.push({
+name: record.name || "",
+gender: record.gender || "Male",
+className: record.className || "1",
+section: record.section || "A",
+date: record.date || new Date().toISOString().slice(0, 10),
+initialFee: Number(record.initialFee || 0)
+});
+saveStore(store);
+refreshActiveView();
+},
+recordFeePayment(payment) {
+const store = loadStore();
+store.payments.push({
+student: payment.student || "",
+className: payment.className || "",
+date: payment.date || new Date().toISOString().slice(0, 10),
+amount: Number(payment.amount || 0)
+});
+saveStore(store);
+refreshActiveView();
+}
+};
+
+function handleAdmissionSubmit(e) {
+e.preventDefault();
+window.SchoolReportSync.recordAdmission({
+name: document.getElementById("admName").value,
+gender: document.getElementById("admGender").value,
+className: document.getElementById("admClass").value,
+section: document.getElementById("admSection").value,
+date: document.getElementById("admDate").value,
+initialFee: document.getElementById("admFee").value
+});
+e.target.reset();
+setDefaultDates();
+bootstrap.Modal.getInstance(document.getElementById("admissionModal"))?.hide();
+}
+
+function handleFeeSubmit(e) {
+e.preventDefault();
+window.SchoolReportSync.recordFeePayment({
+student: document.getElementById("feeStudent").value,
+className: document.getElementById("feeClass").value,
+date: document.getElementById("feeDate").value,
+amount: document.getElementById("feeAmount").value
+});
+e.target.reset();
+setDefaultDates();
+bootstrap.Modal.getInstance(document.getElementById("feeModal"))?.hide();
+}
+
+let currentKey = "";
+let currentRows = [];
+let currentHeaders = [];
+
+function refreshActiveView() {
+if (currentKey && currentKey !== "download" && document.getElementById("reportView").style.display === "block") {
+filterReport();
+}
+}
+
+function createCards() {
+document.getElementById("reportCards").innerHTML = reports.map(r => `
+<div class="col-12 col-md-6 col-lg-4">
+<div class="report-card">
+<div class="report-icon"><i class="bi bi-${r.icon}"></i></div>
+<h5>${r.title}</h5>
+<p>${r.desc}</p>
+<button type="button" class="btn btn-report" onclick="openReport('${r.key}')">
+View Report <i class="bi bi-arrow-right"></i>
+</button>
+</div>
+</div>`).join("");
+}
+
+function openReport(key) {
+currentKey = key;
+document.getElementById("dashboard").style.display = "none";
+document.getElementById("reportView").style.display = "block";
+
+if(key === "download") {
+document.getElementById("reportTitle").textContent = "Download Reports";
+document.querySelector("#reportTable tbody").innerHTML =
+reports.filter(r => r.key !== "download").map(r => `
+<tr><td>${r.title}</td><td>
+<button type="button" class="btn btn-sm btn-primary" onclick="openReport('${r.key}')">Open</button>
+</td></tr>`).join("");
+document.getElementById("reportTable thead").innerHTML =
+"<tr><th>Report</th><th>Action</th></tr>";
+document.getElementById("recordCount").textContent = "Select a report to view or export.";
+return;
+}
+
+const report = reports.find(r => r.key === key);
+const liveData = buildComputedData();
+document.getElementById("reportTitle").textContent = report.title;
+currentHeaders = headers[key];
+currentRows = liveData[key].map(row => [...row]);
+renderTable(currentHeaders,currentRows);
+}
+
+function renderTable(cols,rows) {
+document.querySelector("#reportTable thead").innerHTML =
+"<tr>" + cols.map(c => `<th>${c}</th>`).join("") + "</tr>";
+
+document.querySelector("#reportTable tbody").innerHTML =
+rows.length ? rows.map(row => "<tr>" + row.map(v => `<td>${v}</td>`).join("") + "</tr>").join("")
+: `<tr><td colspan="${cols.length}" class="text-center">No records found</td></tr>`;
+
+document.getElementById("recordCount").textContent = "Total Records: " + rows.length;
+}
+
+function filterReport() {
+if(currentKey === "download") return;
+const liveData = buildComputedData();
+let rows = liveData[currentKey].map(r => [...r]);
+const cls = document.getElementById("classFilter").value;
+const start = document.getElementById("startDate").value;
+const end = document.getElementById("endDate").value;
+
+if(cls && ["strength","attendance","exam","admission","dropout"].includes(currentKey)) {
+rows = rows.filter(r => String(r[0]) === cls);
+}
+
+if(start || end) {
+rows = rows.filter(r => {
+const dateValue = currentKey === "attendance" ? r[2] :
+currentKey === "teacher" ? r[1] : null;
+if(!dateValue) return true;
+const parsed = dateValue.split("-").reverse().join("-");
+return (!start || parsed >= start) && (!end || parsed <= end);
+});
+}
+
+currentRows = rows;
+renderTable(currentHeaders,rows);
+}
+
+function resetFilter() {
+document.getElementById("startDate").value = "";
+document.getElementById("endDate").value = "";
+document.getElementById("classFilter").value = "";
+const liveData = buildComputedData();
+currentRows = liveData[currentKey].map(r => [...r]);
+renderTable(currentHeaders,currentRows);
+}
+
+function showDashboard() {
+document.getElementById("dashboard").style.display = "block";
+document.getElementById("reportView").style.display = "none";
+}
+
+function downloadExcel() {
+if(currentKey === "download") return;
+let csv = [currentHeaders,...currentRows]
+.map(row => row.map(v => '"' + String(v).replace(/"/g,'""') + '"').join(","))
+.join("\n");
+
+const blob = new Blob(["\ufeff" + csv],{type:"text/csv;charset=utf-8;"});
+const link = document.createElement("a");
+link.href = URL.createObjectURL(blob);
+link.download = currentKey + "_report.csv";
+link.click();
+URL.revokeObjectURL(link.href);
+}
+
+function setDefaultDates() {
+const today = new Date().toISOString().slice(0, 10);
+if (document.getElementById("admDate")) document.getElementById("admDate").value = today;
+if (document.getElementById("feeDate")) document.getElementById("feeDate").value = today;
+}
+
+window.addEventListener("storage", (e) => {
+if (e.key === STORAGE_KEY) refreshActiveView();
+});
+
+if (channel) {
+channel.onmessage = (e) => {
+if (e.data && e.data.type === "UPDATED") refreshActiveView();
+};
+}
+
+setDefaultDates();
+createCards();
+</script>
+{% endblock %}

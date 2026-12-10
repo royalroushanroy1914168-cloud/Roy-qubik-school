@@ -1,0 +1,396 @@
+{% extends "base.html" %}
+
+{% block title %}Login | {{ site.school_name if site and site.school_name else 'School Management System' }}{% endblock %}
+
+{% block extra_css %}
+<style>
+.login-page-wrapper {
+    width: 100%;
+    min-height: 75vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 45px 15px;
+    background: var(--light, #f4f7fc);
+    box-sizing: border-box;
+}
+
+.login-card {
+    width: 100%;
+    max-width: 620px;
+    margin: 0 auto;
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 35px;
+    box-shadow: 0 10px 40px rgba(16, 45, 80, 0.12);
+    border-top: 4px solid var(--gold, #e8ad38);
+    box-sizing: border-box;
+}
+
+.login-heading {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.login-heading h2 {
+    color: var(--navy, #102d50);
+    font-size: 29px;
+    font-weight: 800;
+    margin-bottom: 10px;
+}
+
+.login-heading p {
+    color: #777;
+    font-size: 14px;
+    margin: 0;
+}
+
+.role-title {
+    font-size: 14px;
+    font-weight: bold;
+    color: var(--navy, #102d50);
+    margin-bottom: 12px;
+}
+
+.role-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 25px;
+}
+
+.role-option {
+    position: relative;
+}
+
+.role-option input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+}
+
+.role-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 105px;
+    padding: 15px 5px;
+    border: 2px solid #e4e8ef;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: 0.2s;
+    text-align: center;
+    background: #fff;
+}
+
+.role-card i {
+    font-size: 27px;
+    color: var(--navy, #102d50);
+    margin-bottom: 10px;
+}
+
+.role-card span {
+    font-size: 13px;
+    font-weight: bold;
+    color: #444;
+}
+
+.role-card:hover {
+    border-color: var(--gold, #e8ad38);
+    background: #fffaf0;
+}
+
+.role-option input:checked + .role-card {
+    border-color: var(--gold, #e8ad38);
+    background: #fff6df;
+}
+
+.role-option input:focus-visible + .role-card {
+    outline: 3px solid var(--navy, #102d50);
+}
+
+.role-option input:checked + .role-card i {
+    color: #b17a10;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    color: var(--navy, #102d50);
+    font-size: 14px;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+.input-box {
+    display: flex;
+    align-items: center;
+    border: 1px solid #d8dfe8;
+    border-radius: 6px;
+    padding: 0 14px;
+    background: #fafbfd;
+}
+
+.input-box:focus-within {
+    border-color: var(--navy, #102d50);
+}
+
+.input-box i {
+    color: #78869a;
+}
+
+.input-box input {
+    width: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    padding: 14px 12px;
+    font-size: 15px;
+}
+
+.password-toggle {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 8px;
+    color: #78869a;
+}
+
+.form-options {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 24px;
+    font-size: 13px;
+}
+
+.remember {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin: 0;
+}
+
+.form-options a {
+    text-decoration: none;
+    color: var(--navy, #102d50);
+    font-weight: bold;
+}
+
+.login-button {
+    width: 100%;
+    background: var(--navy, #102d50);
+    color: #ffffff;
+    padding: 15px;
+    border: none;
+    border-radius: 6px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.login-button:hover {
+    background: #1d4677;
+}
+
+.security-note {
+    margin-top: 22px;
+    padding: 12px;
+    background: #f4f7fc;
+    border-radius: 6px;
+    text-align: center;
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+@media (max-width: 600px) {
+    .login-card {
+        padding: 22px 16px;
+    }
+
+    .role-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+</style>
+{% endblock %}
+
+{% block home_sections %}{% endblock %}
+
+{% block content %}
+<main class="login-page-wrapper">
+    <div class="login-card">
+        <div class="login-heading">
+            <h2>Welcome Back</h2>
+            <p>Login to {{ site.school_name if site and site.school_name else 'School Management System' }}</p>
+        </div>
+
+        <form action="{{ url_for('login') }}{% if selected_role %}?role={{ selected_role }}{% endif %}" method="POST">
+            <div class="role-title">Select Your Login Role</div>
+
+            <div class="role-grid">
+                <div class="role-option">
+                    <input type="radio" name="role" id="admin" value="admin" data-label="Admin"
+                           {% if not selected_role or selected_role == 'admin' %}checked{% endif %} required>
+                    <label for="admin" class="role-card">
+                        <i class="fa-solid fa-user-shield"></i>
+                        <span>Admin</span>
+                    </label>
+                </div>
+
+                <div class="role-option">
+                    <input type="radio" name="role" id="chairman" value="chairman" data-label="Chairman"
+                           {% if selected_role == 'chairman' %}checked{% endif %}>
+                    <label for="chairman" class="role-card">
+                        <i class="fa-solid fa-building-columns"></i>
+                        <span>Chairman</span>
+                    </label>
+                </div>
+
+                <div class="role-option">
+                    <input type="radio" name="role" id="principal" value="principal" data-label="Principal"
+                           {% if selected_role == 'principal' %}checked{% endif %}>
+                    <label for="principal" class="role-card">
+                        <i class="fa-solid fa-user-tie"></i>
+                        <span>Principal</span>
+                    </label>
+                </div>
+
+                <div class="role-option">
+                    <input type="radio" name="role" id="teacher" value="teacher" data-label="Teacher"
+                           {% if selected_role == 'teacher' %}checked{% endif %}>
+                    <label for="teacher" class="role-card">
+                        <i class="fa-solid fa-chalkboard-user"></i>
+                        <span>Teacher</span>
+                    </label>
+                </div>
+
+                <div class="role-option">
+                    <input type="radio" name="role" id="exam_controller" value="exam_controller" data-label="Exam Controller"
+                           {% if selected_role == 'exam_controller' %}checked{% endif %}>
+                    <label for="exam_controller" class="role-card">
+                        <i class="fa-solid fa-file-circle-check"></i>
+                        <span>Exam Controller</span>
+                    </label>
+                </div>
+
+                <div class="role-option">
+                    <input type="radio" name="role" id="student" value="student" data-label="Student"
+                           {% if selected_role == 'student' %}checked{% endif %}>
+                    <label for="student" class="role-card">
+                        <i class="fa-solid fa-user-graduate"></i>
+                        <span>Student</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="login_id" id="usernameLabel">Admin ID / Username</label>
+                <div class="input-box">
+                    <i class="fa-solid fa-user"></i>
+                    <input type="text"
+                           name="login_id"
+                           id="login_id"
+                           placeholder="Enter Admin ID"
+                           autocomplete="username"
+                           required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <div class="input-box">
+                    <i class="fa-solid fa-lock"></i>
+                    <input type="password"
+                           name="password"
+                           id="password"
+                           placeholder="Enter your password"
+                           autocomplete="current-password"
+                           required>
+                    <button type="button"
+                            class="password-toggle"
+                            id="passwordToggle"
+                            aria-label="Show password">
+                        <i class="fa-solid fa-eye" id="eyeIcon"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="form-options">
+                <label class="remember">
+                    <input type="checkbox" name="remember" value="1">
+                    Remember me
+                </label>
+                <a href="{{ url_for('contact') }}">Need Login Help?</a>
+            </div>
+
+            <button type="submit" class="login-button" id="loginButton">
+                <i class="fa-solid fa-right-to-bracket"></i> Login as Admin
+            </button>
+        </form>
+
+        <div class="security-note">
+            <i class="fa-solid fa-shield-halved"></i>
+            Authorized users only.<br>
+            Please contact the school administration for login assistance.
+        </div>
+    </div>
+</main>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    const roles = document.querySelectorAll('input[name="role"]');
+    const username = document.getElementById("login_id");
+    const usernameLabel = document.getElementById("usernameLabel");
+    const loginButton = document.getElementById("loginButton");
+
+    function updateRole() {
+        const selected = document.querySelector('input[name="role"]:checked');
+        if (!selected) return;
+        const role = selected.dataset.label;
+
+        if (selected.value === "student") {
+            usernameLabel.textContent = "Student Admission Number";
+            username.placeholder = "Enter Admission Number";
+        } else {
+            usernameLabel.textContent = role + " ID / Username";
+            username.placeholder = "Enter " + role + " ID";
+        }
+
+        loginButton.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> Login as ' + role;
+    }
+
+    roles.forEach(function (role) {
+        role.addEventListener("change", updateRole);
+    });
+
+    updateRole();
+
+    const password = document.getElementById("password");
+    const eyeIcon = document.getElementById("eyeIcon");
+    const passwordToggle = document.getElementById("passwordToggle");
+
+    passwordToggle?.addEventListener("click", function () {
+        const show = password.type === "password";
+        password.type = show ? "text" : "password";
+        eyeIcon.classList.toggle("fa-eye", !show);
+        eyeIcon.classList.toggle("fa-eye-slash", show);
+        passwordToggle.setAttribute(
+            "aria-label",
+            show ? "Hide password" : "Show password"
+        );
+    });
+})();
+</script>
+{% endblock %}

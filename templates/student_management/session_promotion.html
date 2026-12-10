@@ -1,0 +1,20 @@
+{% include "student_management/_menu.html" %}
+<div class="card shadow-sm border-0 mb-3">
+    <div class="card-header bg-white">
+        <h6 class="mb-0 fw-bold text-primary">Session Promotion &amp; Reset</h6>
+    </div>
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('student_management_page', section='promotion') }}">
+            <input type="hidden" name="action" value="promote_students">
+            <div class="form-check mb-3">
+                <input class="form-check-input" type="checkbox" name="clear_attendance" value="1" id="clearAttCheck">
+                <label class="form-check-label" for="clearAttCheck">
+                    Reset Attendance Logs for New Session
+                </label>
+            </div>
+            <button type="submit" class="btn btn-sm btn-warning fw-semibold">
+                Promote Active Students to Next Class
+            </button>
+        </form>
+    </div>
+</div>

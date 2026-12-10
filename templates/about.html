@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}About School - {{ site.school_name }}{% endblock %}
+{% block content %}
+<div class="portal-card p-4">
+    <h4 class="fw-bold text-navy">About {{ site.school_name }}</h4>
+    <p class="text-secondary">{{ site.school_sub }}</p>
+    <p>{{ site.address }} • Contact: {{ site.phone }} • Email: {{ site.email }}</p>
+    <hr>
+    <h6 class="fw-bold text-navy">Six-Role Governance & Academic Model</h6>
+    <ul class="small mb-0">
+        <li><strong>Super Admin:</strong> System administration, user accounts, audit logs, and editable base/footer layout.</li>
+        <li><strong>Chairman:</strong> Financial transparency, staff/student monitoring, reports, and complaint oversight.</li>
+        <li><strong>Principal:</strong> Admissions & admission numbers, teacher/exam controller assignments, class promotion & attendance reset, and final result approval.</li>
+        <li><strong>Teacher:</strong> Attendance, homework, study materials, and assigned class/subject duties.</li>
+        <li><strong>Exam Controller:</strong> Online exams (MCQ & Question/Answer), evaluation, and result preparation.</li>
+        <li><strong>Student:</strong> Admission-number login, attendance, homework, study materials, fees, online exams, and published result sheets.</li>
+    </ul>
+</div>
+{% endblock %}

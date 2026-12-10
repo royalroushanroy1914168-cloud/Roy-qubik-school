@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Principal Dashboard — {{ site.school_name or 'School Portal' }}</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; }
+    body { background: #f4f5f7; color: #1f2937; min-height: 100vh; }
+
+    /* Top Header & Dark Nav Bar (inspired by reference layout) */
+    .portal-header { background: #ffffff; border-bottom: 3px solid #6b4423; padding: 12px 24px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+    .school-identity h1 { font-size: 1.35rem; color: #5c3a21; font-weight: 700; letter-spacing: 0.3px; }
+    .school-identity p { font-size: 0.85rem; color: #6b7280; margin-top: 2px; }
+    .header-meta { text-align: right; font-size: 0.85rem; color: #374151; }
+    .header-meta strong { color: #5c3a21; }
+    .logout-link { display: inline-block; margin-top: 4px; color: #991b1b; font-weight: 600; text-decoration: none; font-size: 0.82rem; }
+    .logout-link:hover { text-decoration: underline; }
+
+    .top-bar { background: #6b4423; color: #ffffff; padding: 0 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .top-bar a, .top-bar button { background: transparent; border: none; color: #f9fafb; padding: 10px 14px; font-size: 0.88rem; font-weight: 600; text-decoration: none; cursor: pointer; display: inline-block; }
+    .top-bar a:hover, .top-bar a.active { background: #4e3018; }
+
+    /* Main 2-Column Layout: Left Reports/Menu + Center Workspace */
+    .page-grid { display: grid; grid-template-columns: 250px 1fr; gap: 20px; padding: 18px 24px 36px; max-width: 1440px; margin: 0 auto; }
+    @media (max-width: 900px) {
+      .page-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Left Sidebar */
+    .left-panel { background: #ffffff; border: 1px solid #e5e7eb; border-radius: 6px; padding: 16px; align-self: start; }
+    .left-panel h2 { font-size: 1.05rem; color: #111827; padding-bottom: 8px; margin-bottom: 12px; border-bottom: 2px solid #d97706; display: inline-block; }
+    .side-list { list-style: none; }
+    .side-list li { border-bottom: 1px dotted #e5e7eb; }
+    .side-list li:last-child { border-bottom: none; }
+    .side-list a { display: block; padding: 8px 6px; color: #6b4423; text-decoration: none; font-size: 0.88rem; font-weight: 500; border-radius: 4px; }
+    .side-list a:hover { background: #fef3c7; color: #451a03; }
+    .side-list a.active { background: #6b4423; color: #ffffff; font-weight: 600; }
+
+    /* Center Hero Banner + Overlay Stats (matching reference style) */
+    .center-col { display: flex; flex-direction: column; gap: 18px; }
+    .banner-box { position: relative; border-radius: 6px; overflow: hidden; border: 1px solid #d1d5db; background: #1e293b; }
+    .banner-img-wrap { width: 100%; height: 240px; position: relative; overflow: hidden; background: linear-gradient(135deg, #3f2a1d 0%, #1e293b 100%); }
+    .banner-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0.88; }
+    .banner-placeholder { width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; color: #fde68a; padding: 20px; text-align: center; }
+    .banner-placeholder span { font-size: 1.2rem; font-weight: 700; }
+    .banner-placeholder small { color: #e5e7eb; margin-top: 4px; }
+
+    .stats-overlay { background: #1c1917; color: #ffffff; padding: 16px 20px; border-top: 3px solid #d97706; }
+    .stats-heading { text-align: center; font-size: 1rem; font-weight: 700; color: #fde68a; margin-bottom: 14px; text-decoration: underline; text-underline-offset: 4px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 20px; text-align: center; }
+    @media (max-width: 640px) {
+      .stats-grid { grid-template-columns: 1fr; }
+    }
+    .stat-label { font-size: 0.86rem; font-weight: 600; color: #fb923c; margin-bottom: 4px; }
+    .stat-value { font-size: 1.55rem; font-weight: 800; color: #ffffff; letter-spacing: 0.5px; }
+    .refresh-bar { margin-top: 12px; text-align: right; font-size: 0.78rem; color: #fbbf24; font-weight: 600; }
+
+    /* Workspace & Sub-tabs */
+    .workspace-card { background: #ffffff; border: 1px solid #e5e7eb; border-radius: 6px; padding: 18px; }
+    .workspace-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding-bottom: 12px; margin-bottom: 16px; border-bottom: 1px solid #e5e7eb; }
+    .workspace-header h2 { font-size: 1.1rem; color: #111827; }
+    .sub-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .sub-tab { padding: 6px 12px; border-radius: 4px; border: 1px solid #6b4423; color: #6b4423; background: #ffffff; text-decoration: none; font-size: 0.84rem; font-weight: 600; }
+    .sub-tab.active, .sub-tab:hover { background: #6b4423; color: #ffffff; }
+
+    /* Principal Action Cards & Tables */
+    .cards-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .info-box { border: 1px solid #e5e7eb; border-left: 4px solid #6b4423; border-radius: 4px; padding: 14px; background: #fafafa; }
+    .info-box h3 { font-size: 0.96rem; color: #111827; margin-bottom: 6px; }
+    .info-box p { font-size: 0.84rem; color: #4b5563; margin-bottom: 10px; }
+    .btn-sm { display: inline-block; padding: 6px 11px; background: #6b4423; color: #fff; text-decoration: none; border-radius: 4px; font-size: 0.82rem; font-weight: 600; border: none; cursor: pointer; }
+    .btn-sm:hover { background: #4e3018; }
+
+    .section-block { margin-top: 20px; padding-top: 16px; border-top: 1px solid #e5e7eb; }
+    .section-block h3 { font-size: 1rem; color: #5c3a21; margin-bottom: 10px; }
+    .form-inline-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 12px; }
+    input, select, textarea { width: 100%; padding: 7px 9px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 0.86rem; background: #fff; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; margin-top: 8px; }
+    th, td { padding: 8px 10px; border: 1px solid #e5e7eb; text-align: left; }
+    th { background: #f9fafb; color: #374151; font-weight: 700; }
+
+    .flash-list { margin: 12px 24px 0; max-width: 1440px; }
+    .flash-msg { padding: 10px 14px; border-radius: 4px; margin-bottom: 8px; font-size: 0.88rem; font-weight: 500; background: #fef3c7; border: 1px solid #f59e0b; color: #78350f; }
+  </style>
+</head>
+<body>
+  <header class="portal-header">
+    <div class="school-identity">
+      <h1>{{ site.school_name or 'School Portal' }}</h1>
+      <p>{{ site.school_sub or 'Principal Management Workspace' }} • {{ site.session_year or '2026–27' }}</p>
+    </div>
+    <div class="header-meta">
+      <div>Principal: <strong>{{ current_user.full_name if current_user else 'Principal' }}</strong></div>
+      <a class="logout-link" href="{{ url_for('logout') }}">Logout</a>
+    </div>
+  </header>
+
+  <nav class="top-bar">
+    {% for nav in principal_nav_items %}
+      <a href="{{ nav.url }}" class="{% if active_section == nav.key %}active{% endif %}">{{ nav.label }}</a>
+    {% endfor %}
+    <a href="{{ url_for('export_principal_report', report_type='students') }}">Export Students CSV</a>
+    <a href="{{ url_for('export_principal_report', report_type='attendance') }}">Export Attendance CSV</a>
+    <a href="{{ url_for('export_principal_report', report_type='fees') }}">Export Fees CSV</a>
+  </nav>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flash-list">
+        {% for category, message in messages %}
+          <div class="flash-msg">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <div class="page-grid">
+    <!-- Left Navigation Column (only Principal-relevant views) -->
+    <aside class="left-panel">
+      <h2>Principal Menu</h2>
+      <ul class="side-list">
+        {% for nav in principal_nav_items %}
+          <li>
+            <a href="{{ nav.url }}" class="{% if active_section == nav.key %}active{% endif %}">
+              {{ nav.label }}
+            </a>
+          </li>
+        {% endfor %}
+        <li><a href="#admissions-review-section">Pending Admissions ({{ stats.pending if stats else 0 }})</a></li>
+        <li><a href="#academic-mgmt-section">Classes &amp; Timetables</a></li>
+        <li><a href="#teacher-staff-section">Teacher Assignments</a></li>
+        <li><a href="#fees-mgmt-section">Fee Bills &amp; Concessions</a></li>
+        <li><a href="#school-ops-section">Notices &amp; Parent Complaints</a></li>
+      </ul>
+    </aside>
+
+    <!-- Center Column: School Image + Live DB Stats Overlay + Principal Workspace -->
+    <main class="center-col">
+      <section class="banner-box">
+        <div class="banner-img-wrap">
+          {% if site.school_banner_url %}
+            <img src="{{ site.school_banner_url }}" alt="{{ site.school_name or 'School Campus' }}" />
+          {% else %}
+            <div class="banner-placeholder">
+              <span>{{ site.school_name or 'School Campus Overview' }}</span>
+              <small>{{ site.address or 'Set school banner image in Admin Panel (#school-image-section)' }}</small>
+            </div>
+          {% endif %}
+        </div>
+
+        <div class="stats-overlay">
+          <div class="stats-heading">Principal Summary — {{ site.session_year or 'Session 2026–27' }}</div>
+          <div class="stats-grid">
+            <div>
+              <div class="stat-label">Active Students</div>
+              <div class="stat-value">{{ stats.students if stats else 0 }}</div>
+            </div>
+            <div>
+              <div class="stat-label">Teaching Staff</div>
+              <div class="stat-value">{{ stats.staff if stats else 0 }}</div>
+            </div>
+            <div>
+              <div class="stat-label">Pending Admissions</div>
+              <div class="stat-value">{{ stats.pending if stats else 0 }}</div>
+            </div>
+            <div>
+              <div class="stat-label">Approved Admissions</div>
+              <div class="stat-value">{{ stats.approved if stats else 0 }}</div>
+            </div>
+            <div>
+              <div class="stat-label">Total Classes</div>
+              <div class="stat-value">{{ stats.classes if stats else 0 }}</div>
+            </div>
+            <div>
+              <div class="stat-label">Passed Out Students</div>
+              <div class="stat-value">{{ stats.passed_out if stats else 0 }}</div>
+            </div>
+          </div>
+          <div class="refresh-bar">
+            Last Refreshed : {{ today }}
+          </div>
+        </div>
+      </section>
+
+      <section class="workspace-card">
+        <div class="workspace-header">
+          <h2>
+            {% if active_section == 'academic_management' %}Academic Management Workspace
+            {% elif active_section == 'new_admission' %}Admissions Workspace
+            {% elif active_section == 'student_management' %}Student Management Workspace
+            {% else %}Principal Operations &amp; Approvals
+            {% endif %}
+          </h2>
+
+          {% if active_section == 'academic_management' and academic_views %}
+            <div class="sub-tabs">
+              {% for tab in academic_views %}
+                <a class="sub-tab {% if active_subview == tab.key %}active{% endif %}" href="{{ tab.url }}">{{ tab.label }}</a>
+              {% endfor %}
+            </div>
+          {% elif active_section == 'new_admission' and admission_views %}
+            <div class="sub-tabs">
+              {% for tab in admission_views %}
+                <a class="sub-tab {% if active_subview == tab.key %}active{% endif %}" href="{{ tab.url }}">{{ tab.label }}</a>
+              {% endfor %}
+            </div>
+          {% elif active_section == 'student_management' and student_mgmt_views %}
+            <div class="sub-tabs">
+              {% for tab in student_mgmt_views %}
+                <a class="sub-tab {% if active_subview == tab.tab_key %}active{% endif %}" href="{{ tab.url }}">{{ tab.label }}</a>
+              {% endfor %}
+            </div>
+          {% endif %}
+        </div>
+
+        {% if sub_template %}
+          {% include sub_template %}
+        {% else %}
+          <!-- Quick Module Shortcuts -->
+          <div class="cards-3">
+            {% if academic_views %}
+              <div class="info-box">
+                <h3>Academic Management</h3>
+                <p>Manage timetables, substitute schedules, and teacher assignments.</p>
+                <a class="btn-sm" href="{{ url_for('principal_academic_management', view=academic_views[0].key) }}">Open Academic Workspace</a>
+              </div>
+            {% endif %}
+            {% if admission_views %}
+              <div class="info-box">
+                <h3>New Admission</h3>
+                <p>Fill out new admission forms or view admission slips.</p>
+                <a class="btn-sm" href="{{ url_for('principal_new_admission', view=admission_views[0].key) }}">Open Admission Workspace</a>
+              </div>
+            {% endif %}
+            {% if student_mgmt_views %}
+              <div class="info-box">
+                <h3>Student Management</h3>
+                <p>View students, mark attendance, discipline records, and promotions.</p>
+                <a class="btn-sm" href="{{ url_for('student_management_page', section='view_all') }}">Open Student Workspace</a>
+              </div>
+            {% endif %}
+          </div>
+
+          <!-- 1. Admission Applications Review -->
+          <div id="admissions-review-section" class="section-block">
+            <h3>Admission Applications Review</h3>
+            <table>
+              <thead>
+                <tr>
+                  <th>Ref No</th>
+                  <th>Student Name</th>
+                  <th>Class</th>
+                  <th>Father / Mobile</th>
+                  <th>Status</th>
+                  <th>Principal Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for app in applications[:10] %}
+                  <tr>
+                    <td><a href="{{ url_for('admission_slip', app_ref=app.app_ref_no) }}">{{ app.app_ref_no }}</a></td>
+                    <td>{{ app.student_full_name }}</td>
+                    <td>{{ app.class_name or 'N/A' }}</td>
+                    <td>{{ app.father_name }} ({{ app.father_mobile }})</td>
+                    <td><strong>{{ app.status }}</strong>{% if app.admission_no %} — {{ app.admission_no }}{% endif %}</td>
+                    <td>
+                      {% if app.status == 'Pending' %}
+                        <form method="POST" action="{{ url_for('principal_admission_decision') }}" style="display:flex; gap:6px; align-items:center;">
+                          <input type="hidden" name="application_id" value="{{ app.id }}" />
+                          <input type="text" name="section_name" value="{{ app.section_name or 'A' }}" style="width:52px;" placeholder="Sec" />
+                          <button type="submit" name="decision" value="approve" class="btn-sm">Approve</button>
+                          <button type="submit" name="decision" value="reject" class="btn-sm" style="background:#991b1b;">Reject</button>
+                        </form>
+                      {% else %}
+                        <span>—</span>
+                      {% endif %}
+                    </td>
+                  </tr>
+                {% else %}
+                  <tr><td colspan="6">No admission applications found.</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+
+          <!-- 2. Academic Management (Classes, Subjects, Timetable Slots) -->
+          <div id="academic-mgmt-section" class="section-block">
+            <h3>Academic Management — Add Class, Subject &amp; Timetable</h3>
+            <form method="POST" class="form-inline-grid">
+              <input type="hidden" name="action" value="manage_class" />
+              <input type="text" name="class_name" placeholder="Class Name (e.g. Class 3)" required />
+              <input type="text" name="section_name" placeholder="Section (e.g. A)" value="A" />
+              <input type="number" name="sort_order" placeholder="Order" value="7" />
+              <button type="submit" class="btn-sm">Save Class</button>
+            </form>
+
+            <form method="POST" class="form-inline-grid">
+              <input type="hidden" name="action" value="manage_subject" />
+              <input type="text" name="subject_code" placeholder="Code (e.g. ENG10)" required />
+              <input type="text" name="subject_name" placeholder="Subject Name" required />
+              <select name="class_id">
+                {% for c in classes %}
+                  <option value="{{ c.id }}">{{ c.class_name }}</option>
+                {% endfor %}
+              </select>
+              <button type="submit" class="btn-sm">Add Subject</button>
+            </form>
+
+            <form method="POST" class="form-inline-grid">
+              <input type="hidden" name="action" value="add_timetable" />
+              <select name="class_id">
+                {% for c in classes %}
+                  <option value="{{ c.id }}">{{ c.class_name }}</option>
+                {% endfor %}
+              </select>
+              <input type="text" name="day_of_week" placeholder="Day (e.g. Monday)" value="Monday" required />
+              <input type="text" name="period_slot" placeholder="Time Slot (09:00 - 09:45)" value="09:00 - 09:45" required />
+              <input type="text" name="subject_name" placeholder="Subject" required />
+              <input type="text" name="teacher_name" placeholder="Teacher Name" />
+              <button type="submit" class="btn-sm">Add Slot</button>
+            </form>
+          </div>
+
+          <!-- 3. Teacher & Staff Assignment -->
+          <div id="teacher-staff-section" class="section-block">
+            <h3>Teacher Duty &amp; Subject Assignment</h3>
+            <form method="POST" class="form-inline-grid">
+              <input type="hidden" name="action" value="assign_teacher" />
+              <select name="teacher_user_id">
+                {% for t in teachers %}
+                  <option value="{{ t.id }}">{{ t.full_name }} ({{ t.login_id }})</option>
+                {% endfor %}
+              </select>
+              <select name="class_id">
+                {% for c in classes %}
+                  <option value="{{ c.id }}">{{ c.class_name }}</option>
+                {% endfor %}
+              </select>
+              <select name="subject_id">
+                {% for s in subjects %}
+                  <option value="{{ s.id }}">{{ s.subject_name }} ({{ s.class_name }})</option>
+                {% endfor %}
+              </select>
+              <input type="text" name="timetable_slot" placeholder="Slot (e.g. Mon–Sat • 10:00 AM)" />
+              <button type="submit" class="btn-sm">Assign Duty</button>
+            </form>
+          </div>
+
+          <!-- 4. Fees Management -->
+          <div id="fees-mgmt-section" class="section-block">
+            <h3>Generate Class Fee Bills</h3>
+            <form method="POST" class="form-inline-grid">
+              <input type="hidden" name="action" value="generate_class_fee_bills" />
+              <select name="class_id">
+                {% for c in classes %}
+                  <option value="{{ c.id }}">{{ c.class_name }}</option>
+                {% endfor %}
+              </select>
+              <input type="text" name="fee_title" placeholder="Fee Title (e.g. Term 2 Fee)" value="Monthly / Term Fee" />
+              <button type="submit" class="btn-sm">Generate Bills</button>
+            </form>
+          </div>
+
+          <!-- 5. Principal Notices & Parent Complaints -->
+          <div id="school-ops-section" class="section-block">
+            <h3>Publish Principal Notice</h3>
+            <form method="POST" class="form-inline-grid">
+              <input type="hidden" name="action" value="publish_notice" />
+              <input type="text" name="title" placeholder="Notice Title" required />
+              <input type="text" name="content" placeholder="Notice Details" required />
+              <label style="display:flex; align-items:center; gap:6px; font-size:0.84rem;">
+                <input type="checkbox" name="is_emergency" value="1" style="width:auto;" /> Emergency Ticker
+              </label>
+              <button type="submit" class="btn-sm">Publish Notice</button>
+            </form>
+
+            {% if complaints %}
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Subject</th>
+                    <th>Status</th>
+                    <th>Resolve</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for comp in complaints[:8] %}
+                    <tr>
+                      <td>#{{ comp.id }}</td>
+                      <td>{{ comp.subject }} — {{ comp.description }}</td>
+                      <td>{{ comp.status }}</td>
+                      <td>
+                        {% if comp.status != 'Resolved' %}
+                          <form method="POST" style="display:flex; gap:6px;">
+                            <input type="hidden" name="action" value="resolve_complaint" />
+                            <input type="hidden" name="complaint_id" value="{{ comp.id }}" />
+                            <input type="text" name="remarks" placeholder="Remarks" value="Reviewed by Principal" />
+                            <button type="submit" class="btn-sm">Resolve</button>
+                          </form>
+                        {% else %}
+                          {{ comp.remarks or 'Resolved' }}
+                        {% endif %}
+                      </td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            {% endif %}
+          </div>
+        {% endif %}
+      </section>
+    </main>
+  </div>
+</body>
+</html>

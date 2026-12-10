@@ -1,0 +1,2333 @@
+
+
+{% block content %}
+
+<style>
+#amApp {
+    background: #f1f5f9;
+    min-height: 100vh;
+    padding: 25px;
+    font-family: Arial, sans-serif;
+}
+
+#amApp * {
+    box-sizing: border-box;
+}
+
+#amApp [hidden] {
+    display: none !important;
+}
+
+.am-header {
+    background: linear-gradient(135deg, #102a43, #2563eb);
+    color: white;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+}
+
+.am-header a {
+    color: white;
+}
+
+.am-layout {
+    display: grid;
+    grid-template-columns: 270px minmax(0, 1fr);
+    gap: 20px;
+}
+
+.am-sidebar {
+    background: #102a43;
+    padding: 15px;
+    border-radius: 10px;
+    align-self: start;
+}
+
+.am-sidebar h4 {
+    color: white;
+    font-size: 15px;
+    margin: 20px 0 10px;
+}
+
+.am-menu {
+    width: 100%;
+    border: none;
+    background: #243b53;
+    color: white;
+    padding: 13px;
+    margin-bottom: 7px;
+    border-radius: 6px;
+    text-align: left;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.am-menu:hover,
+.am-menu.active {
+    background: #2563eb;
+}
+
+.am-content {
+    background: white;
+    border-radius: 10px;
+    padding: 25px;
+    min-height: 650px;
+    min-width: 0;
+}
+
+.am-content h3 {
+    color: #102a43;
+    border-bottom: 2px solid #e2e8f0;
+    padding-bottom: 15px;
+}
+
+.am-content h4 {
+    color: #2563eb;
+    margin: 25px 0 15px;
+}
+
+.am-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.am-field label {
+    display: block;
+    font-size: 14px;
+    font-weight: bold;
+    color: #334155;
+    margin-bottom: 7px;
+}
+
+.am-field input,
+.am-field select,
+.am-field textarea {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background: white;
+}
+
+.am-full {
+    grid-column: 1 / -1;
+}
+
+.am-btn {
+    display: inline-block;
+    background: #2563eb;
+    color: white;
+    border: none;
+    padding: 12px 18px;
+    border-radius: 6px;
+    cursor: pointer;
+    margin: 5px 2px;
+    text-decoration: none;
+}
+
+.am-green { background: #15803d; }
+.am-orange { background: #c2410c; }
+.am-red { background: #dc2626; }
+.am-gray { background: #64748b; }
+
+.am-actions {
+    margin-top: 25px;
+}
+
+.am-table-wrap {
+    overflow-x: auto;
+    margin-top: 20px;
+}
+
+.am-table {
+    width: 100%;
+    border-collapse: collapse;
+    white-space: nowrap;
+}
+
+.am-table th {
+    background: #102a43;
+    color: white;
+    padding: 12px;
+    text-align: left;
+}
+
+.am-table td {
+    padding: 12px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.am-table tr:hover {
+    background: #f8fafc;
+}
+
+.am-stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+}
+
+.am-stat {
+    background: #eff6ff;
+    border-left: 5px solid #2563eb;
+    padding: 20px;
+    border-radius: 8px;
+}
+
+.am-stat h2 {
+    color: #2563eb;
+    margin: 10px 0;
+}
+
+.am-note {
+    background: #eff6ff;
+    color: #334155;
+    padding: 15px;
+    border-radius: 6px;
+    margin: 15px 0;
+}
+
+.am-success {
+    background: #dcfce7;
+    color: #166534;
+    padding: 15px;
+    border-radius: 6px;
+    margin-top: 15px;
+}
+
+.am-error {
+    background: #fee2e2;
+    color: #991b1b;
+    padding: 15px;
+    border-radius: 6px;
+    margin-top: 15px;
+}
+
+.am-photo {
+    width: 120px;
+    height: 145px;
+    object-fit: cover;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    margin-bottom: 10px;
+}
+
+@media(max-width: 800px) {
+    .am-layout,
+    .am-grid {
+        grid-template-columns: 1fr;
+    }
+
+    #amApp {
+        padding: 10px;
+    }
+
+    .am-content {
+        padding: 15px;
+    }
+}
+</style>
+
+<div id="amApp">
+
+    <!-- HEADER -->
+
+    <div class="am-header">
+
+        <h2>School Authority Management</h2>
+
+        <p>Principal | Chairman | Examination Controller</p>
+
+        <a href="/admin">
+            ← Back to Admin Dashboard
+        </a>
+
+    </div>
+
+    <div class="am-layout">
+
+        <!-- LEFT SIDEBAR -->
+
+        <aside class="am-sidebar">
+
+            <h4>Overview</h4>
+
+            <button type="button"
+                    class="am-menu active"
+                    data-page="dashboard">
+                Dashboard Overview
+            </button>
+
+            <h4>Create New Account</h4>
+
+            <button type="button"
+                    class="am-menu"
+                    data-page="add"
+                    data-role="principal">
+                + Add New Principal
+            </button>
+
+            <button type="button"
+                    class="am-menu"
+                    data-page="add"
+                    data-role="chairman">
+                + Add New Chairman
+            </button>
+
+            <button type="button"
+                    class="am-menu"
+                    data-page="add"
+                    data-role="exam_controller">
+                + Add Examination Controller
+            </button>
+
+            <h4>Manage Accounts</h4>
+
+            <button type="button"
+                    class="am-menu"
+                    data-page="records">
+                View All Accounts
+            </button>
+
+            <button type="button"
+                    class="am-menu"
+                    data-page="records"
+                    data-role="principal">
+                Edit Principal Details
+            </button>
+
+            <button type="button"
+                    class="am-menu"
+                    data-page="records"
+                    data-role="chairman">
+                Edit Chairman Details
+            </button>
+
+            <button type="button"
+                    class="am-menu"
+                    data-page="records"
+                    data-role="exam_controller">
+                Edit Examination Controller
+            </button>
+
+            <h4>Login & Security</h4>
+
+            <button type="button"
+                    class="am-menu"
+                    data-page="password">
+                Reset Login Password
+            </button>
+
+            <button type="button"
+                    class="am-menu"
+                    data-page="status">
+                Activate / Deactivate Account
+            </button>
+
+            <h4>Documents</h4>
+
+            <button type="button"
+                    class="am-menu"
+                    data-page="records">
+                Manage Uploaded Documents
+            </button>
+
+        </aside>
+
+        <!-- RIGHT SIDE CONTENT -->
+
+        <main class="am-content" id="amPanel">
+
+            <h3>Authority Management Overview</h3>
+
+            <p>Loading dashboard...</p>
+
+        </main>
+
+    </div>
+
+</div>
+
+<!-- DATABASE RECORDS -->
+
+<script type="application/json" id="amAccountData">
+    {{ authority_accounts | default([], true) | tojson }}
+</script>
+
+<script>
+
+(function () {
+
+    "use strict";
+
+    function initializeAuthorityManagement() {
+
+        const app = document.getElementById("amApp");
+
+        const panel = document.getElementById("amPanel");
+
+        if (!app || !panel) return;
+
+        let accounts = [];
+
+        let currentRole = "principal";
+
+        let editingAccount = null;
+
+        let photoURL = null;
+
+        /* LOAD DATABASE RECORDS SAFELY */
+
+        try {
+
+            const raw = document.getElementById(
+                "amAccountData"
+            ).textContent;
+
+            const parsed = JSON.parse(raw);
+
+            accounts = Array.isArray(parsed)
+                ? parsed
+                : [];
+
+        } catch (error) {
+
+            console.error(
+                "Authority data loading error:",
+                error
+            );
+
+        }
+
+        const roles = {
+            principal: "Principal",
+            chairman: "Chairman",
+            exam_controller: "Examination Controller"
+        };
+
+        const prefixes = {
+            principal: "PRN",
+            chairman: "CHM",
+            exam_controller: "EXC"
+        };
+
+        const documents = [
+
+            ["Passport Size Photograph", "photo", ".jpg,.jpeg,.png"],
+
+            ["Signature", "signature", ".jpg,.jpeg,.png"],
+
+            ["Identity Proof", "identity_proof", ".pdf,.jpg,.jpeg,.png"],
+
+            ["Qualification Certificate", "qualification_certificate", ".pdf,.jpg,.jpeg,.png"],
+
+            ["Experience Certificate", "experience_certificate", ".pdf,.jpg,.jpeg,.png"],
+
+            ["Appointment Letter", "appointment_letter", ".pdf,.jpg,.jpeg,.png"],
+
+            ["Resume / CV", "resume", ".pdf"],
+
+            ["Other Supporting Document", "other_document", ".pdf,.jpg,.jpeg,.png"]
+
+        ];
+
+
+        /* ESCAPE HTML */
+
+        function esc(value) {
+
+            return String(value ?? "")
+                .replaceAll("&", "&amp;")
+                .replaceAll("<", "&lt;")
+                .replaceAll(">", "&gt;")
+                .replaceAll('"', "&quot;")
+                .replaceAll("'", "&#39;");
+
+        }
+
+
+        /* INPUT FIELD */
+
+        function field(label, name, type = "text",
+                       required = false, attributes = "") {
+
+            return `
+
+                <div class="am-field">
+
+                    <label for="am_${name}">
+                        ${label}${required ? " *" : ""}
+                    </label>
+
+                    <input id="am_${name}"
+                           name="${name}"
+                           type="${type}"
+                           ${required ? "required" : ""}
+                           ${attributes}>
+
+                </div>
+
+            `;
+
+        }
+
+
+        /* SELECT FIELD */
+
+        function select(label, name, options,
+                        required = false) {
+
+            return `
+
+                <div class="am-field">
+
+                    <label for="am_${name}">
+                        ${label}${required ? " *" : ""}
+                    </label>
+
+                    <select id="am_${name}"
+                            name="${name}"
+                            ${required ? "required" : ""}>
+
+                        <option value="">
+                            Select ${label}
+                        </option>
+
+                        ${options.map(option => {
+
+                            const value =
+                                Array.isArray(option)
+                                ? option[0]
+                                : option;
+
+                            const text =
+                                Array.isArray(option)
+                                ? option[1]
+                                : option;
+
+                            return `
+
+                                <option value="${esc(value)}">
+                                    ${esc(text)}
+                                </option>
+
+                            `;
+
+                        }).join("")}
+
+                    </select>
+
+                </div>
+
+            `;
+
+        }
+
+
+        /* TEXTAREA FIELD */
+
+        function textarea(label, name) {
+
+            return `
+
+                <div class="am-field am-full">
+
+                    <label for="am_${name}">
+                        ${label}
+                    </label>
+
+                    <textarea id="am_${name}"
+                              name="${name}"
+                              rows="3"></textarea>
+
+                </div>
+
+            `;
+
+        }
+
+
+        /* FORM GROUP */
+
+        function group(title, fields) {
+
+            return `
+
+                <h4>${title}</h4>
+
+                <div class="am-grid">
+
+                    ${fields}
+
+                </div>
+
+            `;
+
+        }
+
+
+        /* FILE UPLOAD FIELD */
+
+        function fileField(label, name, accept) {
+
+            return `
+
+                <div class="am-field">
+
+                    <label for="am_${name}">
+                        ${label}
+                    </label>
+
+                    ${name === "photo" ? `
+
+                        <img id="amPhotoPreview"
+                             class="am-photo"
+                             alt="Photograph preview"
+                             hidden>
+
+                    ` : ""}
+
+                    <input type="file"
+                           id="am_${name}"
+                           name="${name}"
+                           accept="${accept}">
+
+                </div>
+
+            `;
+
+        }
+
+
+        /* DASHBOARD */
+
+        function openDashboard() {
+
+            const stats = [
+
+                ["Total Principals",
+                 accounts.filter(a => a.role === "principal").length],
+
+                ["Total Chairmen",
+                 accounts.filter(a => a.role === "chairman").length],
+
+                ["Examination Controllers",
+                 accounts.filter(a => a.role === "exam_controller").length],
+
+                ["Active Accounts",
+                 accounts.filter(a => a.status === "active").length],
+
+                ["Inactive Accounts",
+                 accounts.filter(a => a.status === "inactive").length],
+
+                ["Total Accounts", accounts.length]
+
+            ];
+
+            panel.innerHTML = `
+
+                <h3>Authority Management Overview</h3>
+
+                <div class="am-stats">
+
+                    ${stats.map(([label, count]) => `
+
+                        <div class="am-stat">
+
+                            ${label}
+
+                            <h2>${count}</h2>
+
+                        </div>
+
+                    `).join("")}
+
+                </div>
+
+                <div class="am-note">
+
+                    Select a function from the left sidebar
+                    to create or manage an account.
+
+                </div>
+
+            `;
+
+        }
+
+
+        /* CREATE OR EDIT COMPLETE FORM */
+
+        function openForm(role, account = null) {
+
+            currentRole = roles[role] ? role : "principal";
+
+            editingAccount = account;
+
+            const editing = account !== null;
+
+            if (photoURL) {
+
+                URL.revokeObjectURL(photoURL);
+
+                photoURL = null;
+
+            }
+
+            panel.innerHTML = `
+
+                <h3 id="amFormTitle">
+
+                    ${editing ? "Edit" : "Create"}
+                    ${roles[currentRole]} Account
+
+                </h3>
+
+                <form id="amAuthorityForm"
+                      enctype="multipart/form-data">
+
+                    <input type="hidden"
+                           name="action"
+                           value="${editing ? "edit" : "add"}">
+
+                    <input type="hidden"
+                           name="record_id"
+                           value="${esc(account?.id ?? "")}">
+
+                    ${group("1. Role Information",
+
+                        select("Role", "role", Object.entries(roles), true) +
+
+                        field("Authority ID", "employee_id", "text", true) +
+
+                        field("Official Designation", "designation") +
+
+                        select("Account Status", "status", [
+                            ["active", "Active"],
+                            ["inactive", "Inactive"]
+                        ], true)
+
+                    )}
+
+                    ${group("2. Personal Information",
+
+                        field("Full Name", "full_name", "text", true) +
+
+                        field("Father's Name", "father_name") +
+
+                        field("Mother's Name", "mother_name") +
+
+                        select("Gender", "gender", [
+                            "Male", "Female", "Other"
+                        ]) +
+
+                        field("Date of Birth", "dob", "date") +
+
+                        select("Blood Group (Optional)", "blood_group", [
+                            "A+", "A-", "B+", "B-",
+                            "AB+", "AB-", "O+", "O-"
+                        ]) +
+
+                        field("Nationality", "nationality") +
+
+                        select("Marital Status (Optional)", "marital_status", [
+                            "Single", "Married", "Other"
+                        ])
+
+                    )}
+
+                    ${group("3. Contact Information",
+
+                        field("Mobile Number", "mobile", "tel", true,
+                              'pattern="[0-9]{10}" maxlength="10"') +
+
+                        field("Alternate Mobile Number", "alternate_mobile",
+                              "tel", false, 'pattern="[0-9]{10}" maxlength="10"') +
+
+                        field("Email Address", "email", "email", true) +
+
+                        field("Emergency Contact", "emergency_contact", "tel") +
+
+                        textarea("Permanent Address", "permanent_address") +
+
+                        textarea("Current Address", "current_address") +
+
+                        field("District", "district") +
+
+                        field("State", "state") +
+
+                        field("PIN Code", "pincode", "text", false,
+                              'pattern="[0-9]{6}" maxlength="6"')
+
+                    )}
+
+                    ${group("4. Educational & Professional Information",
+
+                        field("Highest Qualification", "qualification") +
+
+                        field("University / Institution", "university") +
+
+                        field("Specialization", "specialization") +
+
+                        field("Total Experience (Years)", "experience",
+                              "number", false, 'min="0" max="70"') +
+
+                        field("Previous Institution", "previous_institution") +
+
+                        field("Previous Designation", "previous_designation") +
+
+                        textarea("Professional Achievements", "achievements")
+
+                    )}
+
+                    ${group("5. Appointment & Employment Information",
+
+                        field("Appointment Date", "appointment_date", "date", true) +
+
+                        field("Joining Date", "joining_date", "date", true) +
+
+                        field("Appointment Letter Number", "appointment_number") +
+
+                        select("Employment Type", "employment_type", [
+                            "Permanent",
+                            "Contractual",
+                            "Temporary",
+                            "Honorary",
+                            "Probation"
+                        ]) +
+
+                        field("Monthly Salary / Honorarium (₹)", "salary",
+                              "number", false, 'min="0" step="0.01"') +
+
+                        field("Term End Date", "term_end_date", "date")
+
+                    )}
+
+                    <div id="amExamFields">
+
+                        ${group("6. Examination Controller Information",
+
+                            field("Examination Department", "exam_department") +
+
+                            field("Examination Experience (Years)",
+                                  "exam_experience", "number", false,
+                                  'min="0" max="70"') +
+
+                            select("Board Examination Experience",
+                                   "board_experience", ["Yes", "No"]) +
+
+                            field("Previous Examination Role", "previous_exam_role") +
+
+                            textarea("Examination Responsibilities",
+                                     "exam_responsibilities")
+
+                        )}
+
+                    </div>
+
+                    ${group("7. Photograph & Documents",
+
+                        documents.map(([label, name, accept]) =>
+                            fileField(label, name, accept)
+                        ).join("")
+
+                    )}
+
+                    <div id="amExistingDocuments" hidden></div>
+
+                    ${group("8. Login ID & Password",
+
+                        field("Login Username", "username", "text", true,
+                              'autocomplete="off"') +
+
+                        field("Temporary Password", "password",
+                              "password", !editing,
+                              'minlength="12" autocomplete="new-password"') +
+
+                        field("Confirm Password", "confirm_password",
+                              "password", !editing,
+                              'minlength="12" autocomplete="new-password"') +
+
+                        `<div class="am-field">
+
+                            <button type="button"
+                                    class="am-btn"
+                                    id="amGeneratePassword">
+                                Generate Strong Password
+                            </button>
+
+                            <button type="button"
+                                    class="am-btn am-gray"
+                                    id="amTogglePassword">
+                                Show / Hide Password
+                            </button>
+
+                        </div>
+
+                        <div class="am-full">
+
+                            <label>
+
+                                <input type="checkbox"
+                                       name="force_password_change"
+                                       value="yes"
+                                       checked>
+
+                                Require password change on first login
+
+                            </label>
+
+                        </div>`
+
+                    )}
+
+                    <h4>9. Dashboard Access</h4>
+
+                    <div id="amPermissions" class="am-note"></div>
+
+                    ${group("10. Additional Information",
+
+                        textarea("Admin Remarks", "remarks")
+
+                    )}
+
+                    <div class="am-actions">
+
+                        <button type="submit"
+                                class="am-btn am-green"
+                                id="amSaveButton">
+
+                            ${editing
+                                ? "Save All Updated Details"
+                                : "Create Account"}
+
+                        </button>
+
+                        <button type="button"
+                                class="am-btn am-gray"
+                                id="amResetForm">
+                            Reset Form
+                        </button>
+
+                        <button type="button"
+                                class="am-btn am-red"
+                                id="amCancelForm">
+                            Cancel
+                        </button>
+
+                    </div>
+
+                    <div id="amFormMessage"
+                         role="status"></div>
+
+                </form>
+
+            `;
+
+            const form = panel.querySelector(
+                "#amAuthorityForm"
+            );
+
+            /* DEFAULT FORM VALUES */
+
+            form.elements.role.value = currentRole;
+
+            form.elements.status.value = "active";
+
+            form.elements.designation.value = roles[currentRole];
+
+            form.elements.nationality.value = "Indian";
+
+            form.elements.employment_type.value = "Permanent";
+
+            form.elements.exam_department.value =
+                "Examination Department";
+
+
+            /* LOAD ALL SAVED DATA FOR EDITING */
+
+            if (editing) {
+
+                Array.from(form.elements).forEach(input => {
+
+                    if (!input.name) return;
+
+                    if ([
+                        "file",
+                        "password",
+                        "hidden",
+                        "checkbox",
+                        "submit",
+                        "button"
+                    ].includes(input.type)) return;
+
+                    if (Object.prototype.hasOwnProperty.call(
+                        account, input.name
+                    )) {
+
+                        input.value = account[input.name] ?? "";
+
+                    }
+
+                });
+
+                form.elements.force_password_change.checked =
+
+                    [true, 1, "1", "yes", "true"].includes(
+                        account.force_password_change
+                    );
+
+                form.elements.password.placeholder =
+                    "Leave blank to keep existing password";
+
+                form.elements.confirm_password.placeholder =
+                    "Confirm new password";
+
+                showExistingDocuments(account);
+
+            }
+
+
+            /* CONNECT FORM BUTTONS */
+
+            form.elements.role.addEventListener(
+                "change",
+                updateRole
+            );
+
+            form.elements.photo.addEventListener(
+                "change",
+                previewPhoto
+            );
+
+            panel.querySelector("#amGeneratePassword")
+                .addEventListener("click", generatePassword);
+
+            panel.querySelector("#amTogglePassword")
+                .addEventListener("click", togglePassword);
+
+            panel.querySelector("#amResetForm")
+                .addEventListener("click", () => {
+
+                    openForm(currentRole, editingAccount);
+
+                });
+
+            panel.querySelector("#amCancelForm")
+                .addEventListener("click", () => {
+
+                    showRecords("");
+
+                });
+
+            form.addEventListener("submit", saveAccount);
+
+            updateRole();
+
+        }
+
+
+        /* UPDATE ROLE AND EXAMINATION FIELDS */
+
+        function updateRole() {
+
+            const form = panel.querySelector(
+                "#amAuthorityForm"
+            );
+
+            if (!form) return;
+
+            currentRole = form.elements.role.value;
+
+            if (!roles[currentRole]) return;
+
+            panel.querySelector("#amFormTitle").textContent =
+
+                (editingAccount ? "Edit " : "Create ") +
+                roles[currentRole] + " Account";
+
+            panel.querySelector("#amSaveButton").textContent =
+
+                editingAccount
+                ? "Save All Updated Details"
+                : "Create " + roles[currentRole] + " Account";
+
+            form.elements.employee_id.placeholder =
+                prefixes[currentRole] + "001";
+
+            if (!editingAccount) {
+
+                form.elements.designation.value =
+                    roles[currentRole];
+
+            }
+
+            const examFields =
+                panel.querySelector("#amExamFields");
+
+            const isExam =
+                currentRole === "exam_controller";
+
+            examFields.hidden = !isExam;
+
+            examFields.querySelectorAll(
+                "input, select, textarea"
+            ).forEach(input => {
+
+                input.disabled = !isExam;
+
+            });
+
+            const permissions = {
+
+                principal: [
+
+                    "New Student Admission",
+                    "Review Admission Applications",
+                    "Academic Management",
+                    "Student Management",
+                    "Teacher Duty & Timetable",
+                    "School Notice Management",
+                    "Academic Reports"
+
+                ],
+
+                chairman: [
+
+                    "School Administration Overview",
+                    "Financial Reports",
+                    "School Development",
+                    "Principal Performance Reports",
+                    "Teacher Performance Reports",
+                    "Student Statistics"
+
+                ],
+
+                exam_controller: [
+
+                    "Create Examination Schedule",
+                    "Manage Examination Timetable",
+                    "Conduct Online Examinations",
+                    "Add MCQ Questions and Options",
+                    "Add Descriptive Questions",
+                    "Manage Question Bank",
+                    "Generate Admit Cards",
+                    "Manage Examination Attendance",
+                    "Enter and Update Student Marks",
+                    "Evaluate Descriptive Answers",
+                    "Publish Examination Results",
+                    "Generate PDF Marksheets",
+                    "Examination Reports"
+
+                ]
+
+            };
+
+            panel.querySelector("#amPermissions").innerHTML = `
+
+                <strong>
+                    ${roles[currentRole]} Dashboard Access
+                </strong>
+
+                <ul>
+
+                    ${permissions[currentRole].map(item => `
+                        <li>${esc(item)}</li>
+                    `).join("")}
+
+                </ul>
+
+            `;
+
+        }
+
+
+        /* SAFE DOCUMENT URL */
+
+        function safeURL(value) {
+
+            if (!value) return null;
+
+            try {
+
+                const url = new URL(value, location.origin);
+
+                if (
+                    url.origin === location.origin &&
+                    ["http:", "https:"].includes(url.protocol)
+                ) {
+
+                    return url.href;
+
+                }
+
+            } catch (error) {
+
+                return null;
+
+            }
+
+            return null;
+
+        }
+
+
+        /* SHOW EXISTING DOCUMENTS */
+
+        function showExistingDocuments(account) {
+
+            const section = panel.querySelector(
+                "#amExistingDocuments"
+            );
+
+            section.hidden = false;
+
+            section.innerHTML = `
+
+                <h4>Existing Uploaded Documents</h4>
+
+                <div class="am-note">
+
+                    Upload a new document to replace the old one.
+                    Leave the file field empty to keep the
+                    existing document.
+
+                </div>
+
+                <div class="am-table-wrap">
+
+                    <table class="am-table">
+
+                        <thead>
+
+                            <tr>
+                                <th>Document</th>
+                                <th>Status</th>
+                                <th>View</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            ${documents.map(([label, name]) => {
+
+                                const url = safeURL(
+                                    account[name + "_url"]
+                                );
+
+                                return `
+
+                                    <tr>
+
+                                        <td>${esc(label)}</td>
+
+                                        <td>
+
+                                            ${url
+                                                ? "Uploaded"
+                                                : "Not Uploaded"}
+
+                                        </td>
+
+                                        <td>
+
+                                            ${url ? `
+
+                                                <a class="am-btn"
+                                                   href="${esc(url)}"
+                                                   target="_blank"
+                                                   rel="noopener noreferrer">
+                                                    View Document
+                                                </a>
+
+                                            ` : "Unavailable"}
+
+                                        </td>
+
+                                    </tr>
+
+                                `;
+
+                            }).join("")}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            `;
+
+            const photo = safeURL(account.photo_url);
+
+            if (photo) {
+
+                const preview =
+                    panel.querySelector("#amPhotoPreview");
+
+                preview.src = photo;
+
+                preview.hidden = false;
+
+            }
+
+        }
+
+
+        /* PHOTOGRAPH PREVIEW */
+
+        function previewPhoto(event) {
+
+            const file = event.target.files[0];
+
+            const preview =
+                panel.querySelector("#amPhotoPreview");
+
+            if (photoURL) {
+
+                URL.revokeObjectURL(photoURL);
+
+                photoURL = null;
+
+            }
+
+            if (!file) {
+
+                const existing = safeURL(
+                    editingAccount?.photo_url
+                );
+
+                if (existing) {
+
+                    preview.src = existing;
+
+                    preview.hidden = false;
+
+                } else {
+
+                    preview.hidden = true;
+
+                }
+
+                return;
+
+            }
+
+            if (!["image/jpeg", "image/png"].includes(file.type)) {
+
+                alert("Please select a JPG or PNG image.");
+
+                event.target.value = "";
+
+                return;
+
+            }
+
+            photoURL = URL.createObjectURL(file);
+
+            preview.src = photoURL;
+
+            preview.hidden = false;
+
+        }
+
+
+        /* GENERATE PASSWORD */
+
+        function generatePassword() {
+
+            const form = panel.querySelector(
+                "#amAuthorityForm"
+            );
+
+            const bytes = new Uint8Array(18);
+
+            crypto.getRandomValues(bytes);
+
+            const password = Array.from(bytes)
+                .map(byte => byte.toString(16).padStart(2, "0"))
+                .join("");
+
+            form.elements.password.value = password;
+
+            form.elements.confirm_password.value = password;
+
+        }
+
+
+        /* SHOW / HIDE PASSWORD */
+
+        function togglePassword() {
+
+            const form = panel.querySelector(
+                "#amAuthorityForm"
+            );
+
+            const type =
+
+                form.elements.password.type === "password"
+                ? "text"
+                : "password";
+
+            form.elements.password.type = type;
+
+            form.elements.confirm_password.type = type;
+
+        }
+
+
+        /* VIEW ALL ACCOUNTS */
+
+        function showRecords(role = "") {
+
+            panel.innerHTML = `
+
+                <h3>View & Edit Authority Accounts</h3>
+
+                <div class="am-grid">
+
+                    <div class="am-field">
+
+                        <label>Search Account</label>
+
+                        <input id="amSearch"
+                               placeholder="Name, ID, username...">
+
+                    </div>
+
+                    <div class="am-field">
+
+                        <label>Filter by Role</label>
+
+                        <select id="amFilterRole">
+
+                            <option value="">All Roles</option>
+
+                            ${Object.entries(roles).map(([key, value]) => `
+
+                                <option value="${key}">
+                                    ${value}
+                                </option>
+
+                            `).join("")}
+
+                        </select>
+
+                    </div>
+
+                    <div class="am-field">
+
+                        <label>Filter by Status</label>
+
+                        <select id="amFilterStatus">
+
+                            <option value="">All Status</option>
+                            <option value="active">Active</option>
+                            <option value="inactive">Inactive</option>
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+                <div class="am-table-wrap">
+
+                    <table class="am-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>Sl.</th>
+                                <th>Authority ID</th>
+                                <th>Full Name</th>
+                                <th>Role</th>
+                                <th>Mobile</th>
+                                <th>Email</th>
+                                <th>Username</th>
+                                <th>Joining Date</th>
+                                <th>Status</th>
+                                <th>Action</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody id="amAccountTable"></tbody>
+
+                    </table>
+
+                </div>
+
+                <p id="amRecordCount"></p>
+
+            `;
+
+            panel.querySelector("#amFilterRole").value = role;
+
+            panel.querySelector("#amSearch")
+                .addEventListener("input", renderAccounts);
+
+            panel.querySelector("#amFilterRole")
+                .addEventListener("change", renderAccounts);
+
+            panel.querySelector("#amFilterStatus")
+                .addEventListener("change", renderAccounts);
+
+            renderAccounts();
+
+        }
+
+
+        /* DISPLAY AND FILTER RECORDS */
+
+        function renderAccounts() {
+
+            const search = panel.querySelector("#amSearch")
+                .value.toLowerCase().trim();
+
+            const role =
+                panel.querySelector("#amFilterRole").value;
+
+            const status =
+                panel.querySelector("#amFilterStatus").value;
+
+            const filtered = accounts.filter(account => {
+
+                const text = [
+
+                    account.employee_id,
+                    account.full_name,
+                    account.username,
+                    account.mobile,
+                    account.email
+
+                ].join(" ").toLowerCase();
+
+                return text.includes(search) &&
+
+                    (!role || account.role === role) &&
+
+                    (!status || account.status === status);
+
+            });
+
+            const table = panel.querySelector(
+                "#amAccountTable"
+            );
+
+            table.innerHTML = filtered.length
+
+                ? filtered.map((account, index) => `
+
+                    <tr>
+
+                        <td>${index + 1}</td>
+
+                        <td>${esc(account.employee_id)}</td>
+
+                        <td>${esc(account.full_name)}</td>
+
+                        <td>${esc(roles[account.role])}</td>
+
+                        <td>${esc(account.mobile)}</td>
+
+                        <td>${esc(account.email)}</td>
+
+                        <td>${esc(account.username)}</td>
+
+                        <td>${esc(account.joining_date)}</td>
+
+                        <td>${esc(account.status)}</td>
+
+                        <td>
+
+                            <button type="button"
+                                    class="am-btn"
+                                    data-action="view"
+                                    data-index="${accounts.indexOf(account)}">
+                                View
+                            </button>
+
+                            <button type="button"
+                                    class="am-btn am-orange"
+                                    data-action="edit"
+                                    data-index="${accounts.indexOf(account)}">
+                                Edit All Details
+                            </button>
+
+                        </td>
+
+                    </tr>
+
+                `).join("")
+
+                : `
+
+                    <tr>
+
+                        <td colspan="10"
+                            style="text-align:center;padding:25px;">
+
+                            No registered accounts found.
+
+                        </td>
+
+                    </tr>
+
+                `;
+
+            panel.querySelector("#amRecordCount").textContent =
+
+                "Total Accounts: " + filtered.length;
+
+            table.querySelectorAll("button[data-action]")
+                .forEach(button => {
+
+                    button.addEventListener("click", () => {
+
+                        const account = accounts[
+                            Number(button.dataset.index)
+                        ];
+
+                        if (!account) return;
+
+                        if (button.dataset.action === "edit") {
+
+                            openForm(account.role, account);
+
+                        } else {
+
+                            viewProfile(account);
+
+                        }
+
+                    });
+
+                });
+
+        }
+
+
+        /* VIEW COMPLETE PROFILE */
+
+        function viewProfile(account) {
+
+            const fields = [
+
+                ["Authority ID", "employee_id"],
+                ["Full Name", "full_name"],
+                ["Father's Name", "father_name"],
+                ["Mother's Name", "mother_name"],
+                ["Gender", "gender"],
+                ["Date of Birth", "dob"],
+                ["Blood Group", "blood_group"],
+                ["Nationality", "nationality"],
+                ["Marital Status", "marital_status"],
+                ["Mobile", "mobile"],
+                ["Alternate Mobile", "alternate_mobile"],
+                ["Emergency Contact", "emergency_contact"],
+                ["Email", "email"],
+                ["Permanent Address", "permanent_address"],
+                ["Current Address", "current_address"],
+                ["District", "district"],
+                ["State", "state"],
+                ["PIN Code", "pincode"],
+                ["Qualification", "qualification"],
+                ["University", "university"],
+                ["Specialization", "specialization"],
+                ["Experience", "experience"],
+                ["Previous Institution", "previous_institution"],
+                ["Previous Designation", "previous_designation"],
+                ["Achievements", "achievements"],
+                ["Designation", "designation"],
+                ["Appointment Date", "appointment_date"],
+                ["Joining Date", "joining_date"],
+                ["Appointment Number", "appointment_number"],
+                ["Employment Type", "employment_type"],
+                ["Salary / Honorarium", "salary"],
+                ["Term End Date", "term_end_date"],
+                ["Username", "username"],
+                ["Status", "status"],
+                ["Admin Remarks", "remarks"]
+
+            ];
+
+            if (account.role === "exam_controller") {
+
+                fields.push(
+
+                    ["Examination Department", "exam_department"],
+
+                    ["Examination Experience", "exam_experience"],
+
+                    ["Board Experience", "board_experience"],
+
+                    ["Previous Examination Role", "previous_exam_role"],
+
+                    ["Examination Responsibilities", "exam_responsibilities"]
+
+                );
+
+            }
+
+            panel.innerHTML = `
+
+                <h3>Authority Profile</h3>
+
+                <h4>${esc(account.full_name)}</h4>
+
+                <p>${esc(roles[account.role])}</p>
+
+                <div class="am-table-wrap">
+
+                    <table class="am-table">
+
+                        ${fields.map(([label, key]) => `
+
+                            <tr>
+
+                                <th>${esc(label)}</th>
+
+                                <td style="white-space:normal;">
+
+                                    ${esc(account[key] ?? "Not Provided")}
+
+                                </td>
+
+                            </tr>
+
+                        `).join("")}
+
+                    </table>
+
+                </div>
+
+                <div class="am-actions">
+
+                    <button type="button"
+                            class="am-btn am-orange"
+                            id="amEditProfile">
+
+                        Edit All Information & Documents
+
+                    </button>
+
+                    <button type="button"
+                            class="am-btn am-gray"
+                            id="amBackToRecords">
+
+                        Back to Accounts
+
+                    </button>
+
+                </div>
+
+            `;
+
+            panel.querySelector("#amEditProfile")
+                .addEventListener("click", () => {
+
+                    openForm(account.role, account);
+
+                });
+
+            panel.querySelector("#amBackToRecords")
+                .addEventListener("click", () => {
+
+                    showRecords("");
+
+                });
+
+        }
+
+
+        /* ACCOUNT DROPDOWN */
+
+        function accountSelect() {
+
+            return select(
+
+                "Authority Account",
+
+                "record_id",
+
+                accounts.map(account => [
+
+                    account.id,
+
+                    account.employee_id + " - " +
+                    account.full_name + " - " +
+                    roles[account.role]
+
+                ]),
+
+                true
+
+            );
+
+        }
+
+
+        /* RESET PASSWORD FORM */
+
+        function openPasswordReset() {
+
+            panel.innerHTML = `
+
+                <h3>Reset Login Password</h3>
+
+                <form id="amActionForm">
+
+                    <div class="am-grid">
+
+                        ${accountSelect()}
+
+                        ${field(
+                            "New Temporary Password",
+                            "password",
+                            "password",
+                            true,
+                            'minlength="12" autocomplete="new-password"'
+                        )}
+
+                        ${field(
+                            "Confirm Password",
+                            "confirm_password",
+                            "password",
+                            true,
+                            'minlength="12" autocomplete="new-password"'
+                        )}
+
+                    </div>
+
+                    <div class="am-actions">
+
+                        <button type="submit"
+                                class="am-btn am-orange">
+                            Reset Password
+                        </button>
+
+                    </div>
+
+                    <div id="amFormMessage" role="status"></div>
+
+                </form>
+
+            `;
+
+            panel.querySelector("#amActionForm")
+                .addEventListener("submit", event => {
+
+                    submitAction(event, "reset_password");
+
+                });
+
+        }
+
+
+        /* ACCOUNT STATUS FORM */
+
+        function openStatus() {
+
+            panel.innerHTML = `
+
+                <h3>Activate / Deactivate Account</h3>
+
+                <form id="amActionForm">
+
+                    <div class="am-grid">
+
+                        ${accountSelect()}
+
+                        ${select("Account Status", "status", [
+
+                            ["active", "Active"],
+
+                            ["inactive", "Inactive"]
+
+                        ], true)}
+
+                        ${textarea("Reason", "reason")}
+
+                    </div>
+
+                    <div class="am-actions">
+
+                        <button type="submit"
+                                class="am-btn am-green">
+
+                            Update Account Status
+
+                        </button>
+
+                    </div>
+
+                    <div id="amFormMessage" role="status"></div>
+
+                </form>
+
+            `;
+
+            const form = panel.querySelector("#amActionForm");
+
+            form.elements.record_id.addEventListener(
+                "change",
+                () => {
+
+                    const account = accounts.find(a =>
+
+                        String(a.id) ===
+                        String(form.elements.record_id.value)
+
+                    );
+
+                    form.elements.status.value =
+                        account?.status || "";
+
+                }
+            );
+
+            form.addEventListener("submit", event => {
+
+                submitAction(event, "update_status");
+
+            });
+
+        }
+
+
+        /* DISPLAY SUCCESS OR ERROR */
+
+        function showMessage(message, success) {
+
+            const box = panel.querySelector("#amFormMessage");
+
+            if (!box) return;
+
+            box.className = success
+                ? "am-success"
+                : "am-error";
+
+            box.textContent = message;
+
+        }
+
+
+        /* FLASK BACKEND CONNECTION */
+
+        async function sendRequest(data) {
+
+            const headers = {};
+
+            const csrf = document.querySelector(
+                'meta[name="csrf-token"]'
+            );
+
+            if (csrf) {
+
+                headers["X-CSRFToken"] = csrf.content;
+
+            }
+
+            const response = await fetch(
+
+                "/admin/authority_management/action",
+
+                {
+
+                    method: "POST",
+
+                    body: data,
+
+                    headers: headers,
+
+                    credentials: "same-origin"
+
+                }
+
+            );
+
+            if (!response.ok) {
+
+                throw new Error(
+
+                    "Backend request failed. HTTP " +
+                    response.status
+
+                );
+
+            }
+
+            const contentType =
+                response.headers.get("content-type") || "";
+
+            if (!contentType.includes("application/json")) {
+
+                throw new Error(
+
+                    "Expected a JSON response from Flask."
+
+                );
+
+            }
+
+            const result = await response.json();
+
+            if (!result.success) {
+
+                throw new Error(
+
+                    result.message || "Operation failed."
+
+                );
+
+            }
+
+            if (!Array.isArray(result.accounts)) {
+
+                throw new Error(
+
+                    "Request completed, but updated account " +
+                    "records were not returned. Reload before retrying."
+
+                );
+
+            }
+
+            accounts = result.accounts;
+
+            return result;
+
+        }
+
+
+        /* SAVE OR EDIT ALL ACCOUNT DETAILS */
+
+        async function saveAccount(event) {
+
+            event.preventDefault();
+
+            const form = event.target;
+
+            const data = new FormData(form);
+
+            const password = data.get("password");
+
+            const confirmPassword =
+                data.get("confirm_password");
+
+            if (password !== confirmPassword) {
+
+                showMessage("Passwords do not match.", false);
+
+                return;
+
+            }
+
+            if (!editingAccount && !password) {
+
+                showMessage("Password is required.", false);
+
+                return;
+
+            }
+
+            if (password && password.length < 12) {
+
+                showMessage(
+                    "Password must contain at least 12 characters.",
+                    false
+                );
+
+                return;
+
+            }
+
+            if (editingAccount && !password) {
+
+                data.delete("password");
+
+                data.delete("confirm_password");
+
+            }
+
+            data.set(
+
+                "force_password_change",
+
+                form.elements.force_password_change.checked
+                    ? "yes"
+                    : "no"
+
+            );
+
+            // Preserve old documents when no new file is selected.
+
+            for (const [key, value] of Array.from(data.entries())) {
+
+                if (value instanceof File && !value.name) {
+
+                    data.delete(key);
+
+                }
+
+            }
+
+            if (
+
+                editingAccount &&
+
+                editingAccount.role !== data.get("role")
+
+            ) {
+
+                if (!confirm(
+
+                    "Changing the role changes dashboard access. Continue?"
+
+                )) return;
+
+            }
+
+            const button =
+                form.querySelector('button[type="submit"]');
+
+            button.disabled = true;
+
+            button.textContent = "Saving...";
+
+            try {
+
+                const result = await sendRequest(data);
+
+                form.elements.password.value = "";
+
+                form.elements.confirm_password.value = "";
+
+                alert(
+
+                    result.message ||
+                    "Account saved successfully."
+
+                );
+
+                showRecords(data.get("role"));
+
+            } catch (error) {
+
+                showMessage(error.message, false);
+
+            } finally {
+
+                button.disabled = false;
+
+                button.textContent = editingAccount
+
+                    ? "Save All Updated Details"
+
+                    : "Create Account";
+
+            }
+
+        }
+
+
+        /* RESET PASSWORD / UPDATE STATUS */
+
+        async function submitAction(event, action) {
+
+            event.preventDefault();
+
+            const form = event.target;
+
+            const data = new FormData(form);
+
+            data.set("action", action);
+
+            if (action === "reset_password") {
+
+                if (
+
+                    data.get("password") !==
+
+                    data.get("confirm_password")
+
+                ) {
+
+                    showMessage(
+                        "Passwords do not match.",
+                        false
+                    );
+
+                    return;
+
+                }
+
+                data.set("force_password_change", "yes");
+
+            }
+
+            if (!confirm("Confirm this account update?")) {
+
+                return;
+
+            }
+
+            const button =
+                form.querySelector('button[type="submit"]');
+
+            button.disabled = true;
+
+            try {
+
+                const result = await sendRequest(data);
+
+                form.reset();
+
+                alert(
+
+                    result.message ||
+                    "Account updated successfully."
+
+                );
+
+                showRecords("");
+
+            } catch (error) {
+
+                showMessage(error.message, false);
+
+            } finally {
+
+                button.disabled = false;
+
+            }
+
+        }
+
+
+        /* ALL SIDEBAR BUTTONS */
+
+        app.querySelectorAll(".am-menu")
+            .forEach(button => {
+
+                button.addEventListener("click", () => {
+
+                    app.querySelectorAll(".am-menu")
+                        .forEach(b => {
+
+                            b.classList.remove("active");
+
+                        });
+
+                    button.classList.add("active");
+
+                    const page = button.dataset.page;
+
+                    const role = button.dataset.role || "";
+
+                    try {
+
+                        switch (page) {
+
+                            case "dashboard":
+
+                                openDashboard();
+
+                                break;
+
+                            case "add":
+
+                                openForm(role);
+
+                                break;
+
+                            case "records":
+
+                                showRecords(role);
+
+                                break;
+
+                            case "password":
+
+                                openPasswordReset();
+
+                                break;
+
+                            case "status":
+
+                                openStatus();
+
+                                break;
+
+                        }
+
+                        if (window.innerWidth <= 800) {
+
+                            panel.scrollIntoView({
+
+                                behavior: "smooth",
+
+                                block: "start"
+
+                            });
+
+                        }
+
+                    } catch (error) {
+
+                        console.error(error);
+
+                        panel.innerHTML = `
+
+                            <div class="am-error">
+
+                                Unable to open this section:
+
+                                ${esc(error.message)}
+
+                            </div>
+
+                        `;
+
+                    }
+
+                });
+
+            });
+
+
+        /* INITIAL DASHBOARD */
+
+        openDashboard();
+
+    }
+
+
+    /* WAIT UNTIL HTML IS FULLY LOADED */
+
+    if (document.readyState === "loading") {
+
+        document.addEventListener(
+
+            "DOMContentLoaded",
+
+            initializeAuthorityManagement
+
+        );
+
+    } else {
+
+        initializeAuthorityManagement();
+
+    }
+
+})();
+
+</script>
+{% endblock %}
+

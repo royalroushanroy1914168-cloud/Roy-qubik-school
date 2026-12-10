@@ -1,0 +1,371 @@
+
+{% include "student_management/_menu.html" %}
+
+<style>
+.sm-roy-wrap * {
+    box-sizing: border-box;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+.sm-roy-wrap {
+    max-width: 1400px;
+    margin: auto;
+    color: #17243b;
+}
+
+.sm-roy-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.sm-roy-header h1 { font-size: 25px; margin: 0; font-weight: 700; }
+.sm-roy-header p { color: #788399; margin: 5px 0 0; font-size: 14px; }
+
+.sm-roy-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.sm-roy-stat-card {
+    background: #ffffff;
+    padding: 18px 20px;
+    border-radius: 12px;
+    box-shadow: 0 3px 15px #17243b0b;
+    border: 1px solid #edf0f5;
+}
+
+.sm-roy-stat-card p { color: #788399; margin: 0; font-size: 13px; }
+.sm-roy-stat-card h2 { margin: 8px 0 0; font-size: 24px; font-weight: 700; }
+
+.sm-roy-table-card {
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 20px 22px;
+    box-shadow: 0 3px 15px #17243b0b;
+    border: 1px solid #edf0f5;
+}
+
+.sm-roy-table-card h3 { margin: 0; font-size: 18px; font-weight: 700; }
+
+.sm-roy-toolbar {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 18px 0;
+}
+
+.sm-roy-toolbar input,
+.sm-roy-toolbar select {
+    padding: 10px 13px;
+    border: 1px solid #dce1eb;
+    border-radius: 7px;
+    outline: none;
+    background: #ffffff;
+    font-size: 13px;
+}
+
+.sm-roy-toolbar input { flex: 1; min-width: 200px; }
+
+.sm-roy-btn {
+    padding: 10px 16px;
+    border: none;
+    border-radius: 7px;
+    background: #142b50;
+    color: #ffffff;
+    cursor: pointer;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.sm-roy-btn.print { background: #16834b; }
+
+.sm-roy-table-wrapper { overflow-x: auto; }
+
+.sm-roy-table-wrapper table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 980px;
+}
+
+.sm-roy-table-wrapper th,
+.sm-roy-table-wrapper td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid #edf0f5;
+    font-size: 13px;
+}
+
+.sm-roy-table-wrapper th {
+    background: #f4f6fb;
+    color: #52617a;
+    font-weight: 600;
+}
+
+.sm-status {
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-block;
+}
+
+.sm-status.paid { background: #e4f8ed; color: #16834b; }
+.sm-status.pending { background: #fff1df; color: #c07815; }
+
+.sm-no-data {
+    display: none;
+    padding: 25px;
+    text-align: center;
+    color: #888;
+}
+
+@media(max-width: 800px) {
+    .sm-roy-stats { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media print {
+    .sm-roy-toolbar, .no-print, .d-print-none { display: none !important; }
+    .sm-roy-table-card {
+        box-shadow: none;
+        padding: 0;
+        border: none;
+    }
+    .sm-roy-table-wrapper table { min-width: 0; }
+    .sm-roy-table-wrapper th,
+    .sm-roy-table-wrapper td {
+        padding: 8px 5px;
+        font-size: 10px;
+    }
+    .sm-roy-table-wrapper th { background: #eee !important; }
+    .sm-roy-stats { grid-template-columns: repeat(4, 1fr); }
+    .sm-roy-stat-card {
+        box-shadow: none;
+        border: 1px solid #ddd;
+    }
+    @page { size: landscape; margin: 10mm; }
+}
+</style>
+
+<div class="sm-roy-wrap">
+    <div class="sm-roy-header">
+        <div>
+            <h1>Student Management</h1>
+            <p>View, search and manage all school students.</p>
+        </div>
+
+        <button type="button" class="sm-roy-btn print no-print" onclick="window.print()">
+            &#128424; Print Students
+        </button>
+    </div>
+
+    <div class="sm-roy-stats">
+        <div class="sm-roy-stat-card">
+            <p>Total Students</p>
+            <h2 id="total">{{ (student_fee_rows or student_list)|length }}</h2>
+        </div>
+
+        <div class="sm-roy-stat-card">
+            <p>Total Fee</p>
+            <h2 id="totalFee">&#8377;0</h2>
+        </div>
+
+        <div class="sm-roy-stat-card">
+            <p>Fee Received</p>
+            <h2 id="paidFee">&#8377;0</h2>
+        </div>
+
+        <div class="sm-roy-stat-card">
+            <p>Fee Pending</p>
+            <h2 id="pendingFee">&#8377;0</h2>
+        </div>
+    </div>
+
+    <div class="sm-roy-table-card">
+        <h3>All Students Records</h3>
+
+        <div class="sm-roy-toolbar no-print">
+            <input type="text" id="search" placeholder="Search name or admission number...">
+
+            <select id="classFilter">
+                <option value="">All Classes</option>
+                {% if classes is defined and classes %}
+                    {% for cls in classes %}
+                    <option value="{{ cls.class_name }}">{{ cls.class_name }}</option>
+                    {% endfor %}
+                {% else %}
+                    <option>Nursery</option>
+                    <option>LKG</option>
+                    <option>UKG</option>
+                    <option>1</option>
+                    <option>2</option>
+                    <option>3</option>
+                    <option>4</option>
+                    <option>5</option>
+                    <option>6</option>
+                    <option>7</option>
+                    <option>8</option>
+                    <option>9</option>
+                    <option>10</option>
+                    <option>11</option>
+                    <option>12</option>
+                {% endif %}
+            </select>
+
+            <select id="feeFilter">
+                <option value="">All Fee Status</option>
+                <option value="Paid">Paid</option>
+                <option value="Pending">Pending</option>
+            </select>
+
+            <button type="button" class="sm-roy-btn" onclick="window.print()">
+                Print Filtered List
+            </button>
+        </div>
+
+        <div class="sm-roy-table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Admission No.</th>
+                        <th>Student Name</th>
+                        <th>Class</th>
+                        <th>Roll No.</th>
+                        <th>Total Fee</th>
+                        <th>Paid Fee</th>
+                        <th>Pending Fee</th>
+                        <th>Fee Status</th>
+                    </tr>
+                </thead>
+
+                <tbody id="studentTable">
+                    {% set rows = student_fee_rows if student_fee_rows is defined and student_fee_rows else student_list %}
+                    {% if rows %}
+                        {% for st in rows %}
+                        {% set tot_f = (st.total_fee|default(0))|int %}
+                        {% set paid_f = (st.paid_fee|default(0))|int %}
+                        {% set pend_f = (st.pending_fee if st.pending_fee is defined else (tot_f - paid_f))|int %}
+                        {% set f_status = 'Paid' if pend_f <= 0 and tot_f > 0 else 'Pending' %}
+                        <tr>
+                            <td>{{ st.admission_no }}</td>
+                            <td>{{ st.full_name }}</td>
+                            <td>{{ st.class_name }}</td>
+                            <td>{{ st.roll_no }}</td>
+                            <td>{{ tot_f }}</td>
+                            <td>{{ paid_f }}</td>
+                            <td>{{ pend_f if pend_f > 0 else 0 }}</td>
+                            <td>
+                                <span class="sm-status {{ 'paid' if f_status == 'Paid' else 'pending' }}">{{ f_status }}</span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td>ROY001</td>
+                            <td>Aarav Kumar</td>
+                            <td>10</td>
+                            <td>01</td>
+                            <td>30000</td>
+                            <td>30000</td>
+                            <td>0</td>
+                            <td><span class="sm-status paid">Paid</span></td>
+                        </tr>
+                        <tr>
+                            <td>ROY002</td>
+                            <td>Priya Sharma</td>
+                            <td>9</td>
+                            <td>02</td>
+                            <td>25000</td>
+                            <td>15000</td>
+                            <td>10000</td>
+                            <td><span class="sm-status pending">Pending</span></td>
+                        </tr>
+                        <tr>
+                            <td>ROY003</td>
+                            <td>Rahul Verma</td>
+                            <td>Nursery</td>
+                            <td>03</td>
+                            <td>15000</td>
+                            <td>10000</td>
+                            <td>5000</td>
+                            <td><span class="sm-status pending">Pending</span></td>
+                        </tr>
+                        <tr>
+                            <td>ROY004</td>
+                            <td>Anjali Singh</td>
+                            <td>11</td>
+                            <td>04</td>
+                            <td>35000</td>
+                            <td>35000</td>
+                            <td>0</td>
+                            <td><span class="sm-status paid">Paid</span></td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="sm-no-data" id="noData">
+            No students found.
+        </div>
+    </div>
+</div>
+
+<script>
+const search = document.getElementById("search");
+const classFilter = document.getElementById("classFilter");
+const feeFilter = document.getElementById("feeFilter");
+const table = document.getElementById("studentTable");
+
+function updateStudents() {
+    let total = 0, totalFee = 0, paidFee = 0, pendingFee = 0;
+
+    const rows = [...table.querySelectorAll("tr")];
+
+    rows.forEach(row => {
+        if (row.cells.length < 8) return;
+        const text = row.innerText.toLowerCase();
+        const studentClass = row.cells[2].innerText.trim();
+        const feeStatus = row.cells[7].innerText.trim();
+
+        const matchSearch = text.includes(search.value.toLowerCase());
+        const matchClass = !classFilter.value ||
+            studentClass === classFilter.value;
+        const matchFee = !feeFilter.value ||
+            feeStatus === feeFilter.value;
+
+        const visible = matchSearch && matchClass && matchFee;
+        row.style.display = visible ? "" : "none";
+
+        if (visible) {
+            total++;
+            totalFee += Number(row.cells[4].innerText.replace(/[^0-9.-]/g, "")) || 0;
+            paidFee += Number(row.cells[5].innerText.replace(/[^0-9.-]/g, "")) || 0;
+            pendingFee += Number(row.cells[6].innerText.replace(/[^0-9.-]/g, "")) || 0;
+        }
+    });
+
+    document.getElementById("total").innerText = total;
+    document.getElementById("totalFee").innerText =
+        "₹" + totalFee.toLocaleString("en-IN");
+    document.getElementById("paidFee").innerText =
+        "₹" + paidFee.toLocaleString("en-IN");
+    document.getElementById("pendingFee").innerText =
+        "₹" + pendingFee.toLocaleString("en-IN");
+
+    document.getElementById("noData").style.display =
+        total === 0 ? "block" : "none";
+}
+
+search.addEventListener("input", updateStudents);
+classFilter.addEventListener("change", updateStudents);
+feeFilter.addEventListener("change", updateStudents);
+
+updateStudents();
+</script>

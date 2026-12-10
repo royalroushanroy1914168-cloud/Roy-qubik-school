@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Result Sheet - {{ attempt.exam_name }}{% endblock %}
+{% block content %}
+<div class="portal-card p-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h4 class="fw-bold text-navy mb-0">{{ site.school_name }}</h4>
+            <div class="small text-muted">Official Examination Result Sheet • Session {{ site.session_year }}</div>
+        </div>
+        <button onclick="window.print()" class="btn btn-sm btn-navy d-print-none"><i class="fa-solid fa-print me-1"></i>Print / Save PDF</button>
+    </div>
+    <hr>
+    <div class="row small mb-3">
+        <div class="col-sm-6"><strong>Student Name:</strong> {{ student.full_name }}</div>
+        <div class="col-sm-6"><strong>Admission No:</strong> {{ student.admission_no }}</div>
+        <div class="col-sm-6"><strong>Class:</strong> {{ attempt.class_name }}</div>
+        <div class="col-sm-6"><strong>Subject:</strong> {{ attempt.subject_name }}</div>
+        <div class="col-sm-6"><strong>Examination:</strong> {{ attempt.exam_name }} ({{ attempt.exam_date }})</div>
+    </div>
+    <table class="table table-bordered small">
+        <thead class="table-light">
+            <tr><th>Marks Obtained</th><th>Maximum Marks</th><th>Percentage</th><th>Grade</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>{{ attempt.total_score }}</strong></td>
+                <td>{{ attempt.total_marks }}</td>
+                <td>{{ attempt.percentage }}%</td>
+                <td><strong>{{ attempt.grade }}</strong></td>
+                <td><span class="badge bg-{{ 'success' if attempt.pass_status == 'PASS' else 'danger' }}">{{ attempt.pass_status }}</span></td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+{% endblock %}

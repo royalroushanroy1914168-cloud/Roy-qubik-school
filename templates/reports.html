@@ -1,0 +1,70 @@
+
+{% block content %}
+<div class="portal-card p-4">
+    <h4 class="fw-bold text-navy mb-1">{{ report_meta.label }}</h4>
+    <p class="text-muted small mb-3">{{ report_meta.desc }}</p>
+
+    <form method="GET" class="row g-2 mb-4">
+        <div class="col-sm-8">
+            <input type="text" name="adm_no" value="{{ adm_query }}" class="form-control form-control-sm" placeholder="Verify Student by Admission No. (e.g. ADM2026001)">
+        </div>
+        <div class="col-sm-4">
+            <button type="submit" class="btn btn-sm btn-navy w-100">Verify Student</button>
+        </div>
+    </form>
+
+    {% if adm_query %}
+        {% if verify_result %}
+            <div class="alert alert-success small">
+                <strong>Verified:</strong> {{ verify_result.full_name }} | Admission No: <strong>{{ verify_result.admission_no }}</strong> | Class: {{ verify_result.class_name }} | Status: {{ verify_result.status }}
+            </div>
+        {% else %}
+            <div class="alert alert-warning small">No student found with Admission No. "{{ adm_query }}".</div>
+        {% endif %}
+    {% endif %}
+
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <h6 class="fw-bold text-navy mb-0">Student & Class Summary</h6>
+        <input type="text" class="form-control form-control-sm w-auto" placeholder="Quick filter..." onkeyup="filterTable(this, 'reportStudentTable')">
+    </div>
+    <div class="table-responsive mb-4">
+        <table id="reportStudentTable" class="table table-sm table-bordered small">
+            <thead class="table-light">
+                <tr><th>Admission No</th><th>Name</th><th>Class</th><th>Guardian</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+                {% for s in students %}
+                    <tr>
+                        <td>{{ s.admission_no }}</td>
+                        <td>{{ s.full_name }}</td>
+                        <td>{{ s.class_name }}</td>
+                        <td>{{ s.guardian_name }}</td>
+                        <td><span class="badge bg-{{ 'success' if s.status == 'active' else 'secondary' }}">{{ s.status }}</span></td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <h6 class="fw-bold text-navy">Fee Ledger Summary</h6>
+    <div class="table-responsive">
+        <table class="table table-sm table-bordered small">
+            <thead class="table-light">
+                <tr><th>Admission No</th><th>Student</th><th>Particular</th><th>Amount</th><th>Paid</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+                {% for f in fees %}
+                    <tr>
+                        <td>{{ f.admission_no }}</td>
+                        <td>{{ f.full_name }}</td>
+                        <td>{{ f.title }}</td>
+                        <td>₹{{ f.amount }}</td>
+                        <td>₹{{ f.paid_amount }}</td>
+                        <td>{{ f.status }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+

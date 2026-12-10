@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Contact & Enquiry - {{ site.school_name }}{% endblock %}
+{% block content %}
+<div class="portal-card p-4">
+    <h4 class="fw-bold text-navy mb-2">Contact & Admission Enquiry</h4>
+    <p class="small text-muted">{{ site.address }} | {{ site.phone }} | {{ site.email }}</p>
+    <form method="POST">
+        <div class="mb-3">
+            <label class="form-label small fw-semibold">Your Name</label>
+            <input type="text" name="name" class="form-control" required>
+        </div>
+        <div class="mb-3">
+            <label class="form-label small fw-semibold">Enquiry / Message</label>
+            <textarea name="message" rows="3" class="form-control" required></textarea>
+        </div>
+        <button type="submit" class="btn btn-orange fw-semibold">Submit Enquiry</button>
+    </form>
+</div>
+{% endblock %}

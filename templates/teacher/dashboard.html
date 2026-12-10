@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Teacher Panel - {{ site.school_name }}{% endblock %}
+{% block content %}
+<div class="portal-card p-4">
+    <h4 class="fw-bold text-navy mb-3"><i class="fa-solid fa-chalkboard-user me-2 text-success"></i>Teacher Panel (Assigned Classes & Subjects)</h4>
+
+    <h6 class="fw-bold text-navy">My Assigned Classes, Subjects & Timetable</h6>
+    <div class="table-responsive mb-4">
+        <table class="table table-sm table-bordered small">
+            <thead class="table-light"><tr><th>Class</th><th>Subject</th><th>Timetable</th></tr></thead>
+            <tbody>
+                {% for a in assignments %}
+                    <tr><td>{{ a.class_name }}</td><td>{{ a.subject_name }}</td><td>{{ a.timetable_slot }}</td></tr>
+                {% else %}
+                    <tr><td colspan="3" class="text-muted">No classes assigned yet by the Principal.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if assignments %}
+        <h6 class="fw-bold text-navy">Mark Student Attendance</h6>
+        <form method="POST" class="border rounded p-3 bg-light mb-4">
+            <input type="hidden" name="action" value="mark_attendance">
+            <div class="row g-2 mb-2">
+                <div class="col-md-4">
+                    <select name="class_id" class="form-select form-select-sm">
+                        {% set seen_c = [] %}
+                        {% for a in assignments %}
+                            {% if a.class_id not in seen_c %}
+                                {% set _ = seen_c.append(a.class_id) %}
+                                <option value="{{ a.class_id }}">{{ a.class_name }}</option>
+                            {% endif %}
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4"><input type="date" name="att_date" class="form-control form-control-sm" value="{{ today }}"></div>
+            </div>
+            <table class="table table-sm bg-white small mb-2">
+                <thead><tr><th>Admission No</th><th>Student</th><th>Class</th><th>Status</th></tr></thead>
+                <tbody>
+                    {% for st in assigned_students %}
+                        <tr>
+                            <td>{{ st.admission_no }}</td>
+                            <td>{{ st.full_name }}</td>
+                            <td>{{ st.class_name }}</td>
+                            <td>
+                                <select name="att_{{ st.id }}" class="form-select form-select-sm w-auto">
+                                    <option value="Present">Present</option>
+                                    <option value="Absent">Absent</option>
+                                    <option value="Late">Late</option>
+                                </select>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <button type="submit" class="btn btn-sm btn-navy">Save Attendance</button>
+        </form>
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <h6 class="fw-bold text-navy">Assign Homework</h6>
+                <form method="POST" class="border rounded p-3 bg-light">
+                    <input type="hidden" name="action" value="add_homework">
+                    <div class="mb-2">
+                        <select name="class_id" class="form-select form-select-sm">
+                            {% for a in assignments %}<option value="{{ a.class_id }}">{{ a.class_name }}</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <select name="subject_id" class="form-select form-select-sm">
+                            {% for a in assignments %}<option value="{{ a.subject_id }}">{{ a.subject_name }}</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-2"><input type="text" name="title" class="form-control form-control-sm" placeholder="Homework Title" required></div>
+                    <div class="mb-2"><textarea name="description" rows="2" class="form-control form-control-sm" placeholder="Instructions" required></textarea></div>
+                    <div class="mb-2"><input type="date" name="due_date" class="form-control form-control-sm" value="{{ today }}"></div>
+                    <button type="submit" class="btn btn-sm btn-orange w-100">+ Create Homework</button>
+                </form>
+            </div>
+            <div class="col-md-6">
+                <h6 class="fw-bold text-navy">Upload Study Material / Notes</h6>
+                <form method="POST" class="border rounded p-3 bg-light">
+                    <input type="hidden" name="action" value="add_material">
+                    <div class="mb-2">
+                        <select name="class_id" class="form-select form-select-sm">
+                            {% for a in assignments %}<option value="{{ a.class_id }}">{{ a.class_name }}</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <select name="subject_id" class="form-select form-select-sm">
+                            {% for a in assignments %}<option value="{{ a.subject_id }}">{{ a.subject_name }}</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-2"><input type="text" name="title" class="form-control form-control-sm" placeholder="Material Title" required></div>
+                    <div class="mb-2"><textarea name="resource_link_or_note" rows="3" class="form-control form-control-sm" placeholder="Notes or study link" required></textarea></div>
+                    <button type="submit" class="btn btn-sm btn-navy w-100">+ Upload Material</button>
+                </form>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

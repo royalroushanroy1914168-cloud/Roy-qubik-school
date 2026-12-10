@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+{% block title %}{{ site.school_name or 'Home' }} — School Portal{% endblock %}
+
+{% block extra_css %}
+<style>
+  .hero {
+    background: linear-gradient(120deg, rgba(16, 35, 63, 0.92), rgba(15, 118, 110, 0.85)){% if site.hero_bg %}, url("{{ site.hero_bg }}"){% endif %};
+    background-size: cover;
+    background-position: center;
+    color: #fff;
+    padding: 40px 30px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+  }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.16);
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    margin-bottom: 10px;
+  }
+  .hero h1 { font-size: 2rem; line-height: 1.2; margin-bottom: 10px; }
+  .hero p { max-width: 720px; color: #e2e8f0; margin-bottom: 18px; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 16px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    background: #0d9488;
+    color: #fff;
+  }
+  .btn-outline { background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.35); }
+
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 14px;
+    margin-bottom: 22px;
+  }
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    text-align: center;
+  }
+  .stat-card strong { display: block; font-size: 1.5rem; color: var(--navy); }
+  .stat-card span { font-size: 0.82rem; color: var(--muted); }
+
+  .portal-grid {
+    display: grid;
+    grid-template-columns: 260px 1fr 270px;
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 980px) {
+    .portal-grid { grid-template-columns: 1fr; }
+  }
+
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  .panel h3 {
+    font-size: 1rem;
+    color: var(--navy);
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .report-list { list-style: none; }
+  .report-list li { border-bottom: 1px dashed var(--border); }
+  .report-list li:last-child { border-bottom: none; }
+  .report-list a {
+    display: block;
+    padding: 7px 4px;
+    font-size: 0.88rem;
+    color: #334155;
+  }
+  .report-list a:hover { color: var(--accent); }
+
+  .quick-link-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    color: #fff;
+    font-size: 0.88rem;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  .notice-item {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .notice-item:last-child { border-bottom: none; }
+  .notice-item h4 { font-size: 0.95rem; color: var(--navy); }
+  .notice-meta { font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
+  .badge-imp {
+    background: #fee2e2;
+    color: #991b1b;
+    padding: 1px 7px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    margin-left: 6px;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+  <section class="hero">
+    {% if site.hero_badge %}<div class="hero-badge">{{ site.hero_badge }}</div>{% endif %}
+    <h1>{{ (site.hero_title or 'WELCOME TO OUR SCHOOL') | safe }}</h1>
+    <p>{{ site.hero_subtitle or 'Empowering young minds through quality education, innovation, creativity and discipline.' }}</p>
+    <div class="hero-actions">
+      <a href="{{ url_for('new_admission_form') }}" class="btn"><i class="fa-solid fa-user-plus"></i> New Admission</a>
+      <a href="{{ url_for('login') }}" class="btn btn-outline"><i class="fa-solid fa-right-to-bracket"></i> Portal Login</a>
+    </div>
+  </section>
+
+  {% if stats %}
+    <section class="stats-row">
+      <div class="stat-card"><strong>{{ stats.total_students }}</strong><span>Active Students</span></div>
+      <div class="stat-card"><strong>{{ stats.total_teachers }}</strong><span>Teachers</span></div>
+      <div class="stat-card"><strong>{{ stats.total_classes }}</strong><span>Classes</span></div>
+      <div class="stat-card"><strong>{{ stats.total_exams }}</strong><span>Online Exams</span></div>
+      <div class="stat-card"><strong>₹{{ "%.0f"|format(stats.fees_collected or 0) }}</strong><span>Fees Collected</span></div>
+      <div class="stat-card"><strong>{{ stats.attendance_pct }}%</strong><span>Attendance</span></div>
+    </section>
+  {% endif %}
+
+  <div class="portal-grid">
+    <aside>
+      <div class="panel">
+        <h3><i class="fa-solid fa-file-lines"></i> Portal Reports</h3>
+        <ul class="report-list">
+          {% for r in site.left_reports %}
+            <li><a href="{{ url_for('report_detail', slug=r.slug) }}"><i class="fa-solid fa-chevron-right" style="font-size:0.7rem;"></i> {{ r.label }}</a></li>
+          {% endfor %}
+        </ul>
+      </div>
+    </aside>
+
+    <section>
+      <div class="panel">
+        <h3>{{ site.about_heading or 'WELCOME TO OUR SCHOOL' }}</h3>
+        {% if site.about_subheading %}<p style="font-weight:600;color:#334155;margin-bottom:8px;">{{ site.about_subheading }}</p>{% endif %}
+        <p style="margin-bottom:8px;">{{ site.about_para1 }}</p>
+        <p>{{ site.about_para2 }}</p>
+        {% if site.school_banner_url %}
+          <img src="{{ site.school_banner_url }}" alt="School Banner" style="width:100%;max-height:280px;object-fit:cover;border-radius:8px;margin-top:14px;" />
+        {% endif %}
+      </div>
+
+      <div class="panel">
+        <h3><i class="fa-solid fa-bullhorn"></i> Latest Notices &amp; Circulars</h3>
+        {% if notices %}
+          {% for n in notices %}
+            <div class="notice-item">
+              <h4>
+                {{ n.title }}
+                {% if n.is_important %}<span class="badge-imp">Important</span>{% endif %}
+              </h4>
+              <div class="notice-meta">{{ n.notice_date or n.created_at }}</div>
+              <p style="font-size:0.9rem;color:#334155;">{{ n.content }}</p>
+            </div>
+          {% endfor %}
+        {% else %}
+          <p style="color:var(--muted);">No notices published yet.</p>
+        {% endif %}
+      </div>
+    </section>
+
+    <aside>
+      <div class="panel">
+        <h3><i class="fa-solid fa-bolt"></i> Quick Links</h3>
+        {% for ql in site.right_links %}
+          <a href="{{ ql.url }}" class="quick-link-btn" style="background:{{ ql.color or '#1b365d' }};">
+            <i class="fa-solid {{ ql.icon or 'fa-link' }}"></i>
+            <span>{{ ql.label }}</span>
+          </a>
+        {% endfor %}
+      </div>
+    </aside>
+  </div>
+{% endblock %}

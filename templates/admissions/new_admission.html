@@ -1,0 +1,386 @@
+<style>
+    .admission-card {
+        border: 1px solid #d4af37;
+        border-top: 5px solid #1b365d;
+        border-radius: 10px;
+        background: #ffffff;
+    }
+    .admission-header {
+        background: linear-gradient(135deg, #1b365d 0%, #24477a 100%);
+        color: #ffffff;
+        border-bottom: 3px solid #d4af37;
+        padding: 16px 20px;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+    }
+    .section-banner {
+        background-color: #f8fafc;
+        border-left: 4px solid #d4af37;
+        color: #1b365d;
+        font-weight: 700;
+        padding: 8px 12px;
+        margin-top: 18px;
+        margin-bottom: 12px;
+        border-radius: 0 6px 6px 0;
+        font-size: 0.95rem;
+    }
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 14px;
+    }
+    .form-field label {
+        display: block;
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: #1f2937;
+        margin-bottom: 4px;
+    }
+    .form-field input,
+    .form-field select {
+        width: 100%;
+        padding: 7px 10px;
+        border: 1px solid #cbd5e1;
+        border-radius: 5px;
+        font-size: 0.86rem;
+        background: #ffffff;
+    }
+    .form-field input[readonly] {
+        background: #f1f5f9;
+        color: #475569;
+    }
+    .form-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: flex-end;
+        margin-top: 22px;
+        padding-top: 16px;
+        border-top: 1px solid #e5e7eb;
+    }
+    .btn-adm {
+        padding: 8px 14px;
+        border-radius: 6px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        cursor: pointer;
+        border: 1px solid transparent;
+    }
+    .btn-gold {
+        background-color: #d4af37;
+        color: #1b365d;
+        border-color: #c29b22;
+    }
+    .btn-gold:hover {
+        background-color: #c29b22;
+    }
+    .btn-outline {
+        background-color: #ffffff;
+        color: #1b365d;
+        border-color: #1b365d;
+    }
+    .btn-danger-outline {
+        background-color: #ffffff;
+        color: #991b1b;
+        border-color: #dc2626;
+    }
+    .hidden-box {
+        display: none;
+    }
+</style>
+
+<div class="admission-card">
+    <div class="admission-header">
+        <div>
+            <span style="display:inline-block; background:#facc15; color:#111827; font-size:0.75rem; font-weight:700; padding:2px 8px; border-radius:4px; margin-bottom:4px;">
+                Session {{ site.session_year or '2026–27' }}
+            </span>
+            <h4 style="margin:0; font-size:1.15rem; font-weight:700;">New Student Admission Form</h4>
+            <div style="font-size:0.8rem; color:#e2e8f0;">Admission Number is auto-generated upon Principal approval</div>
+        </div>
+        <div style="font-size:0.8rem; color:#f8fafc;">
+            Status Workflow: <strong>Draft → Pending → Approved / Rejected</strong>
+        </div>
+    </div>
+
+    <form id="admissionForm" method="post" action="{{ url_for('new_admission_form') }}" enctype="multipart/form-data" style="padding: 18px 20px;">
+        <!-- 1. Student Information -->
+        <div class="section-banner">1. Student Information</div>
+        <div class="form-grid">
+            <div class="form-field">
+                <label>Admission Number</label>
+                <input type="text" value="Auto-generated upon approval" readonly>
+            </div>
+            <div class="form-field" style="grid-column: span 2;">
+                <label>Student Full Name <span style="color:#dc2626;">*</span></label>
+                <input type="text" name="student_full_name" required>
+            </div>
+            <div class="form-field">
+                <label>Date of Birth <span style="color:#dc2626;">*</span></label>
+                <input type="date" name="date_of_birth" required>
+            </div>
+            <div class="form-field">
+                <label>Gender <span style="color:#dc2626;">*</span></label>
+                <select name="gender" required>
+                    <option value="">Select Gender</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+            <div class="form-field">
+                <label>Blood Group (optional)</label>
+                <select name="blood_group">
+                    <option value="">Select</option>
+                    <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+                    <option>O+</option><option>O-</option><option>AB+</option><option>AB-</option>
+                </select>
+            </div>
+            <div class="form-field">
+                <label>Religion (optional)</label>
+                <input type="text" name="religion">
+            </div>
+            <div class="form-field">
+                <label>Category <span style="color:#dc2626;">*</span></label>
+                <select name="category" required>
+                    <option value="General">General</option>
+                    <option value="OBC">OBC</option>
+                    <option value="SC">SC</option>
+                    <option value="ST">ST</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+            <div class="form-field">
+                <label>Nationality</label>
+                <input type="text" name="nationality" value="Indian">
+            </div>
+            <div class="form-field">
+                <label>Student Photo (Image upload)</label>
+                <input type="file" name="student_photo" accept="image/*">
+            </div>
+            <div class="form-field">
+                <label>Aadhaar Number (Optional)</label>
+                <input type="text" name="aadhaar_number" maxlength="14" placeholder="Optional">
+            </div>
+        </div>
+
+        <!-- 2. Academic Information -->
+        <div class="section-banner">2. Academic Information</div>
+        <div class="form-grid">
+            <div class="form-field">
+                <label>Admission Date <span style="color:#dc2626;">*</span></label>
+                <input type="date" name="admission_date" value="{{ today }}" required>
+            </div>
+            <div class="form-field">
+                <label>Academic Session <span style="color:#dc2626;">*</span></label>
+                <select name="academic_session">
+                    <option value="2026–27" selected>2026–27</option>
+                    <option value="2027–28">2027–28</option>
+                </select>
+            </div>
+            <div class="form-field">
+                <label>Applying for Class <span style="color:#dc2626;">*</span></label>
+                <select name="applying_class_id" required>
+                    {% for c in classes %}
+                        <option value="{{ c.id }}">{{ c.class_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-field">
+                <label>Section (Assign later if blank)</label>
+                <select name="section_name">
+                    <option value="">Assign Later</option>
+                    <option value="A">Section A</option>
+                    <option value="B">Section B</option>
+                    <option value="C">Section C</option>
+                </select>
+            </div>
+            <div class="form-field">
+                <label>Previous School Name</label>
+                <input type="text" name="previous_school_name">
+            </div>
+            <div class="form-field">
+                <label>Previous Class</label>
+                <input type="text" name="previous_class">
+            </div>
+            <div class="form-field">
+                <label>Previous School Board</label>
+                <select name="previous_board">
+                    <option value="">Select Board</option>
+                    <option value="CBSE">CBSE</option>
+                    <option value="ICSE">ICSE</option>
+                    <option value="State Board">State Board</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+            <div class="form-field">
+                <label>Previous Result (Percentage / Grade)</label>
+                <input type="text" name="previous_result" placeholder="e.g. 88.5% or A+">
+            </div>
+            <div class="form-field">
+                <label>Transfer Certificate (PDF upload)</label>
+                <input type="file" name="tc_pdf" accept="application/pdf">
+            </div>
+        </div>
+
+        <!-- 3. Parent / Guardian Information -->
+        <div class="section-banner">3. Parent / Guardian Information</div>
+        <div class="form-grid">
+            <div class="form-field">
+                <label>Father's Name <span style="color:#dc2626;">*</span></label>
+                <input type="text" name="father_name" required>
+            </div>
+            <div class="form-field">
+                <label>Father's Mobile Number <span style="color:#dc2626;">*</span></label>
+                <input type="tel" name="father_mobile" required>
+            </div>
+            <div class="form-field">
+                <label>Father's Occupation</label>
+                <input type="text" name="father_occupation">
+            </div>
+            <div class="form-field">
+                <label>Mother's Name <span style="color:#dc2626;">*</span></label>
+                <input type="text" name="mother_name" required>
+            </div>
+            <div class="form-field">
+                <label>Mother's Mobile Number</label>
+                <input type="tel" name="mother_mobile">
+            </div>
+            <div class="form-field">
+                <label>Mother's Occupation</label>
+                <input type="text" name="mother_occupation">
+            </div>
+            <div class="form-field">
+                <label>Guardian Name (optional)</label>
+                <input type="text" name="guardian_name">
+            </div>
+            <div class="form-field">
+                <label>Guardian Relationship</label>
+                <select name="guardian_relationship">
+                    <option value="">Select Relationship</option>
+                    <option value="Father">Father</option>
+                    <option value="Mother">Mother</option>
+                    <option value="Grandparent">Grandparent</option>
+                    <option value="Uncle / Aunt">Uncle / Aunt</option>
+                    <option value="Legal Guardian">Legal Guardian</option>
+                </select>
+            </div>
+            <div class="form-field">
+                <label>Parent Email</label>
+                <input type="email" name="parent_email">
+            </div>
+        </div>
+
+        <!-- 4. Address Information -->
+        <div class="section-banner">4. Address Information</div>
+        <div class="form-grid">
+            <div class="form-field">
+                <label>House / Flat Number</label>
+                <input type="text" name="curr_house_flat">
+            </div>
+            <div class="form-field">
+                <label>Street / Locality</label>
+                <input type="text" name="curr_street_locality">
+            </div>
+            <div class="form-field">
+                <label>Village / City</label>
+                <input type="text" name="curr_village_city">
+            </div>
+            <div class="form-field">
+                <label>District</label>
+                <input type="text" name="curr_district">
+            </div>
+            <div class="form-field">
+                <label>State</label>
+                <select name="curr_state">
+                    <option value="">Select State</option>
+                    <option value="Jharkhand">Jharkhand</option>
+                    <option value="Uttar Pradesh">Uttar Pradesh</option>
+                    <option value="Bihar">Bihar</option>
+                    <option value="Delhi">Delhi</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+            <div class="form-field">
+                <label>PIN Code</label>
+                <input type="number" name="curr_pin_code">
+            </div>
+        </div>
+
+        <div style="margin-top: 10px;">
+            <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.84rem; font-weight:600; cursor:pointer;">
+                <input type="checkbox" id="sameAsPerm" name="same_as_permanent" checked onchange="togglePermanentAddr()">
+                Permanent Address Same as Current
+            </label>
+        </div>
+
+        <div id="permanentAddressBox" class="hidden-box" style="margin-top:12px; padding:12px; border:1px solid #cbd5e1; border-radius:6px; background:#f8fafc;">
+            <div style="font-size:0.84rem; font-weight:700; color:#1b365d; margin-bottom:10px;">Permanent Address</div>
+            <div class="form-grid">
+                <div class="form-field"><input type="text" name="perm_house_flat" placeholder="House / Flat Number"></div>
+                <div class="form-field"><input type="text" name="perm_street_locality" placeholder="Street / Locality"></div>
+                <div class="form-field"><input type="text" name="perm_village_city" placeholder="Village / City"></div>
+                <div class="form-field"><input type="text" name="perm_district" placeholder="District"></div>
+                <div class="form-field"><input type="text" name="perm_state" placeholder="State"></div>
+                <div class="form-field"><input type="number" name="perm_pin_code" placeholder="PIN Code"></div>
+            </div>
+        </div>
+
+        <!-- 5. Document Upload -->
+        <div class="section-banner">5. Document Upload</div>
+        <div class="form-grid">
+            <div class="form-field">
+                <label>Student Photograph</label>
+                <input type="file" name="student_photo" accept="image/*">
+            </div>
+            <div class="form-field">
+                <label>Birth Certificate</label>
+                <input type="file" name="birth_certificate" accept=".pdf,image/*">
+            </div>
+            <div class="form-field">
+                <label>Previous School Marksheet</label>
+                <input type="file" name="previous_marksheet" accept=".pdf,image/*">
+            </div>
+            <div class="form-field">
+                <label>Transfer Certificate (if applicable)</label>
+                <input type="file" name="transfer_certificate_doc" accept=".pdf,image/*">
+            </div>
+            <div class="form-field">
+                <label>Address Proof</label>
+                <input type="file" name="address_proof" accept=".pdf,image/*">
+            </div>
+            <div class="form-field">
+                <label>Parent/Guardian ID Proof</label>
+                <input type="file" name="parent_id_proof" accept=".pdf,image/*">
+            </div>
+        </div>
+
+        <!-- 6. Form Action Buttons -->
+        <div class="form-actions">
+            <button type="submit" name="form_action" value="draft" formnovalidate class="btn-adm btn-outline">
+                Save as Draft
+            </button>
+            <button type="submit" name="form_action" value="submit" class="btn-adm btn-gold">
+                Submit Admission
+            </button>
+            <button type="reset" class="btn-adm btn-outline">
+                Reset Form
+            </button>
+            <button type="submit" name="form_action" value="cancel" formnovalidate class="btn-adm btn-danger-outline">
+                Cancel
+            </button>
+        </div>
+    </form>
+</div>
+
+<script>
+function togglePermanentAddr() {
+    const chk = document.getElementById("sameAsPerm");
+    const box = document.getElementById("permanentAddressBox");
+    if (!chk || !box) return;
+    box.classList.toggle("hidden-box", chk.checked);
+}
+</script>

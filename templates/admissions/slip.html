@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Admission Application {{ application.app_ref_no }} - {{ site.school_name }}{% endblock %}
+
+{% block content %}
+<div class="portal-card p-4 mb-3" style="border-top: 4px solid #d4af37;">
+    <div class="d-flex justify-content-between align-items-center mb-3 d-print-none">
+        <span class="badge {% if application.status == 'Approved' %}bg-success{% elif application.status == 'Rejected' %}bg-danger{% else %}bg-warning text-dark{% endif %} fs-6">
+            Status: {{ application.status }}
+        </span>
+        <button type="button" class="btn btn-sm btn-navy" onclick="window.print()">
+            <i class="fa-solid fa-print me-1"></i>Print / Save as PDF
+        </button>
+    </div>
+
+    <h4 class="fw-bold text-navy mb-1">{{ site.school_name }} — Admission Form Receipt</h4>
+    <div class="small text-muted mb-3">
+        Reference No: <strong>{{ application.app_ref_no }}</strong>
+        {% if application.admission_no %} | Admission No: <strong class="text-success">{{ application.admission_no }}</strong>{% endif %}
+    </div>
+
+    <table class="table table-bordered table-sm small">
+        <tr><th>Student Name</th><td>{{ application.student_full_name }}</td><th>DOB / Gender</th><td>{{ application.date_of_birth }} / {{ application.gender }}</td></tr>
+        <tr><th>Applying Class</th><td>{{ application.class_name }} ({{ application.section_name or 'Pending' }})</td><th>Session</th><td>{{ application.academic_session }}</td></tr>
+        <tr><th>Father's Name</th><td>{{ application.father_name }} ({{ application.father_mobile }})</td><th>Mother's Name</th><td>{{ application.mother_name }}</td></tr>
+        <tr><th>Address</th><td colspan="3">{{ application.curr_house_flat }}, {{ application.curr_street_locality }}, {{ application.curr_village_city }}, {{ application.curr_district }}, {{ application.curr_state }} - {{ application.curr_pin_code }}</td></tr>
+    </table>
+
+    {% if docs %}
+    <h6 class="fw-bold text-navy mt-3">Uploaded Documents</h6>
+    <ul class="small">
+        {% for d in docs %}
+        <li>
+            {{ d.doc_type }}: {{ d.original_filename }}
+            {% if current_user and current_user.role in ('principal', 'admin', 'exam_controller') %}
+                — <a href="{{ url_for('preview_admission_document', doc_id=d.id) }}" target="_blank">Preview</a>
+                | <a href="{{ url_for('preview_admission_document', doc_id=d.id, download=1) }}">Download</a>
+            {% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+</div>
+{% endblock %}

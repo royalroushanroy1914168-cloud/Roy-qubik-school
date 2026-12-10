@@ -1,0 +1,61 @@
+{% include "student_management/_menu.html" %}
+
+<div class="card shadow-sm border-0 mb-3">
+    <div class="card-header bg-white">
+        <h6 class="mb-0 fw-bold text-primary">Student Discipline Records</h6>
+    </div>
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('student_management_page', section='discipline') }}" class="row g-2 mb-3">
+            <input type="hidden" name="action" value="add_discipline">
+            <div class="col-md-4">
+                <select name="student_id" class="form-select form-select-sm" required>
+                    {% for st in student_list %}
+                    <option value="{{ st.id }}">{{ st.admission_no }} - {{ st.full_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <input type="date" name="incident_date" class="form-control form-control-sm" value="{{ today }}">
+            </div>
+            <div class="col-md-3">
+                <input type="text" name="category" class="form-control form-control-sm" placeholder="Warning / Note" required>
+            </div>
+            <div class="col-md-3">
+                <input type="text" name="action_taken" class="form-control form-control-sm" placeholder="Action Taken" required>
+            </div>
+            <div class="col-md-9">
+                <input type="text" name="remarks" class="form-control form-control-sm" placeholder="Additional Remarks">
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-sm btn-danger w-100">Add Discipline Record</button>
+            </div>
+        </form>
+
+        <div class="table-responsive">
+            <table class="table table-sm table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Date</th>
+                        <th>Student</th>
+                        <th>Class</th>
+                        <th>Category</th>
+                        <th>Action Taken</th>
+                        <th>Remarks</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for rec in discipline_records %}
+                    <tr>
+                        <td>{{ rec.incident_date }}</td>
+                        <td>{{ rec.student_name }} ({{ rec.admission_no }})</td>
+                        <td>{{ rec.class_name }}</td>
+                        <td>{{ rec.category }}</td>
+                        <td>{{ rec.action_taken }}</td>
+                        <td>{{ rec.remarks or '-' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
